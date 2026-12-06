@@ -13,6 +13,38 @@ React 18 + Babel(CDN)만 쓰고 빌드 도구가 필요 없습니다.
 | 세션 URL | https://claude.ai/chat/5c61c7cd-1cbc-45ae-a2c2-137101ae2b20 |
 | 산출물 | `design-studio-v2.html`(1,871줄) + `design-studio-v2.jsx`(1,824줄, Claude Artifacts용 동기화본) |
 | 아카이브 정리 | 2026-12-06 (스캔 0건, public) |
+| 쇼케이스 갱신 | 2026-12-06 v1.1.0 — 골든 아워→황혼 조명 프리셋 + 60fps 모션 프리셋 추가, 디자인 17선 감사 **100.0 A+** |
+
+## 쇼케이스의 조명·모션 프리셋 (v1.1.0)
+
+`docs/index.html`(라이브 루트)에 디자이너가 바로 체험·복사하는 두 섹션을 넣었습니다. 외부 라이브러리·이미지 파일 없이 페이지 자체 코드로만 동작합니다.
+
+### 04 / LIGHTING — 골든 아워 → 황혼
+
+- **캔버스 절차적 하늘**: 태양 고도 하나(`t=0` 골든 아워 `+7.5°` → `t=1` 황혼 `-11.5°`)를 변수로 하늘 5색 스톱·지평선 글로우·산 실루엣 3겹·별·비네트를 매 프레임 계산합니다. 텍스처·이미지 0KB.
+- **프리셋 4종**: 골든 아워(17:16)·선셋(18:10)·불루 아워(18:55)·황혼(19:34). 타임라인 슬라이더로 자유 이동.
+- **자동 재생**: `requestAnimationFrame`, 화면에 보일 때(`IntersectionObserver`)만 실행. `prefers-reduced-motion: reduce`에서는 처음부터 정지 상태.
+- **복사용 CSS**: 현재 프리셋의 토큰 7개(`--sky-0..4`·`--sun`·`--glow`)와 `--sky` 그라데이션, `::after` 글로우(`mix-blend-mode:screen`)를 실시간 생성해 `CSS 복사` 버튼으로 내려받습니다.
+- 출처: `StarKnightt/golden-line`(Three.js 순수 코드 절차적 골든 아워→황혼 조명)의 방식을 2D 캔버스 + CSS 토큰으로 옮긴 것.
+
+### 05 / MOTION 60FPS — 모션 프리셋 4종
+
+| 프리셋 | 용도 | 구현 |
+|---|---|---|
+| Rise | 카드·문단 등장 | `translate3d(0,14px,0)` + `opacity`, 0.5s |
+| Pop | 배지·칩 | `scale(.8→1.07→1)` + `opacity`, 0.52s |
+| Slide | 진행바·토스트 | `translate3d(-20px,0,0)` + `opacity`, 0.46s |
+| Stagger | 목록·표 행 | 같은 키프레임 + 70ms 단계 지연 |
+
+- 전부 **`transform`/`opacity` 전용** — 레이아웃 재계산 없음(감사 ⑤ 레이아웃 트랜지션 0개).
+- 카드마다 `▶ 재생`(키프레임 재시작)과 `CSS 복사`(`@media (prefers-reduced-motion: reduce)` 포함 스니펫)가 있습니다.
+- 페이지 전체는 `@media (prefers-reduced-motion: reduce){ animation:none; transition:none }`을 유지합니다(감사 프로브: 애니메이션 53 → 0).
+
+### 검증
+
+- `design_17_audit.py` — 1920×1080·390×844 **100.0/100 A+** (넘침 0px·오류 0·터치 44px 31/31·대비 130/130·모션 15/15).
+- 390px에서 슬라이더·칩·버튼 전부 44px 이상, 코드 블록은 내부 스크롤로 페이지 가로 넘침 0.
+
 
 ## 구성
 

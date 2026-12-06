@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NAK Design Studio v2.0 — PDF를 올리면 디자인이 나오는 단일 HTML 스튜디오</title>
-<meta name="description" content="파일 하나(design-studio-v2.html)로 동작하는 브라우저 기반 디자인 스튜디오. PDF → 페이지·슬라이드 디자인 JSON 생성, 편집, HTML/React 코드 내보내기. CORS 3종 헤더 해법 포함.">
+<meta name="description" content="파일 하나(design-studio-v2.html)로 동작하는 브라우저 기반 디자인 스튜디오. PDF → 페이지·슬라이드 디자인 JSON 생성, 편집, HTML/React 코드 내보내기. 골든 아워→황혼 절차적 조명 프리셋과 60fps 모션 프리셋(복사용 CSS), CORS 3종 헤더 해법 포함.">
 <meta name="author" content="송창기">
 <meta property="og:type" content="website">
 <meta property="og:title" content="NAK Design Studio v2.0 — PDF를 올리면 디자인이 나오는 단일 HTML 스튜디오">
@@ -82,7 +82,7 @@ h1 em{font-style:normal;color:var(--muted);font-weight:700}
 .lede code{font-family:var(--mono);font-size:.9em;color:#e2e8f2;background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 22px;
-  border-radius:12px;font-weight:650;font-size:15px;letter-spacing:-.01em;border:1px solid var(--line2);background:var(--card);
+  border-radius:12px;font-weight:650;font-size:15px;letter-spacing:-.01em;border:1px solid var(--line2);background:var(--card);cursor:pointer;font-family:var(--sans);
   transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
 .btn:hover{transform:translateY(-2px);background:var(--card2);border-color:color-mix(in srgb,var(--accent) 45%,var(--line2))}
 .btn:active{transform:translateY(0)}
@@ -205,6 +205,113 @@ footer{margin:96px 0 0;border-top:1px solid var(--line);
 }
 
 
+/* ---------- 04 / golden hour lighting stage ---------- */
+.light-grid{display:grid;grid-template-columns:1.42fr 1fr;gap:16px;align-items:start}
+.light-grid>*{min-width:0}
+@media(max-width:960px){.light-grid{grid-template-columns:1fr}}
+.stagecol{display:flex;flex-direction:column;gap:14px;min-width:0}
+.stage{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);
+  background:#0a0d14;box-shadow:var(--shadow);aspect-ratio:16/9}
+@media(max-width:960px){.stage{aspect-ratio:16/10}}
+.stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.stage-tag{position:absolute;left:14px;top:14px;display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;
+  border-radius:999px;background:rgba(6,8,13,.76);border:1px solid rgba(255,255,255,.18);
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#eef3fb}
+.stage-tag i{width:6px;height:6px;border-radius:50%;background:#ffbe6b;box-shadow:0 0 10px #ffbe6b}
+.stage-meta{position:absolute;left:14px;right:14px;bottom:14px;display:flex;align-items:center;justify-content:space-between;
+  gap:6px 14px;flex-wrap:wrap;padding:9px 14px;border-radius:14px;background:rgba(6,8,13,.74);
+  border:1px solid rgba(255,255,255,.14);font-family:var(--mono);font-size:12.5px;color:#e9eef7}
+.stage-meta b{color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.lc{display:flex;flex-direction:column}
+.lcbody{padding:18px 18px 20px}
+.lcLead{margin:0 0 14px;font-size:16px;line-height:1.65;color:#b8c1cf}
+.presets{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.pchip{appearance:none;-webkit-appearance:none;display:flex;flex-direction:column;justify-content:center;gap:2px;
+  min-height:48px;padding:7px 12px;border-radius:12px;border:1px solid var(--line2);
+  background:rgba(255,255,255,.045);color:#e7ecf5;font-family:var(--sans);font-size:13.5px;font-weight:650;
+  letter-spacing:-.01em;text-align:left;cursor:pointer;
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),border-color .18s ease,background-color .18s ease}
+.pchip span{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:#a9b4c6;font-weight:500}
+.pchip:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--accent) 50%,var(--line2))}
+.pchip[aria-pressed="true"]{border-color:color-mix(in srgb,var(--accent) 62%,transparent);
+  background:color-mix(in srgb,var(--accent) 17%,transparent)}
+.pchip[aria-pressed="true"] span{color:#dfe5ee}
+.rangeLabel{display:block;margin:16px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted)}
+input[type="range"]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;
+  background:transparent;cursor:pointer}
+input[type="range"]::-webkit-slider-runnable-track{height:8px;border-radius:999px;
+  background:linear-gradient(90deg,#FFC978,#F06B4A 42%,#7B5A86 72%,#131c3d)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;
+  background:#fff;border:3px solid #0b0d12;box-shadow:0 0 0 1px rgba(255,255,255,.55),0 6px 16px -6px #000}
+input[type="range"]::-moz-range-track{height:8px;border-radius:999px;
+  background:linear-gradient(90deg,#FFC978,#F06B4A 42%,#7B5A86 72%,#131c3d)}
+input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0b0d12}
+.rangeFoot{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:12.5px;color:#c6cfdd}
+.rangeFoot b{color:#fff;font-variant-numeric:tabular-nums}
+.sw{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.sw>div{min-width:0;padding:6px 6px 7px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.sw i{display:block;height:30px;border-radius:7px;border:1px solid rgba(255,255,255,.16)}
+.sw span{display:block;margin-top:6px;font-family:var(--mono);font-size:11.5px;color:#e2e8f2;letter-spacing:.01em;overflow-wrap:anywhere}
+.lcActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.lcNote{margin:12px 0 0;font-size:14px;line-height:1.62;color:#a9b4c6}
+.lcNote b{color:#e2e8f2;font-weight:650}
+.btn.sm{min-height:44px;padding:0 14px;font-size:14px;border-radius:11px;cursor:pointer;
+  background:var(--card);border:1px solid var(--line2);color:var(--fg)}
+.btn.sm[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 22%,transparent);
+  border-color:color-mix(in srgb,var(--accent) 56%,transparent)}
+.btn.sm.is-done{background:color-mix(in srgb,var(--accent2) 22%,transparent);
+  border-color:color-mix(in srgb,var(--accent2) 62%,transparent);color:#eafffb}
+.codepanel{margin-top:16px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+  background:rgba(255,255,255,.028);box-shadow:0 24px 60px -48px #000}
+.codepanel .ph{min-height:54px}.codepanel .ph .now{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:none}
+.codewrap{display:grid;grid-template-columns:1.5fr 1fr;align-items:stretch}
+@media(max-width:860px){.codewrap{grid-template-columns:1fr}}
+.codewrap pre{max-height:430px;font-size:12.5px;line-height:1.8;color:#dbe3ee}
+@media(max-width:860px){.codewrap pre{border-bottom:1px solid var(--line)}}
+.codenote{padding:18px 20px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+@media(max-width:860px){.codenote{border-left:none}}
+.codenote h3{margin:0;font-size:16px;letter-spacing:-.02em}
+.codenote p{margin:0;font-size:15px;line-height:1.65;color:#b8c1cf}
+.codenote .btn.sm{align-self:flex-start}
+.codenote code{font-family:var(--mono);font-size:12.5px;color:#d7e0ec;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px}
+.codefoot{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;
+  padding:10px 16px;border-top:1px solid var(--line);font-size:14px;line-height:1.6;color:#a9b4c6}
+.codefoot code{font-family:var(--mono);font-size:12.5px;color:#d7e0ec;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px}
+/* ---------- 05 / 60fps motion presets ---------- */
+.moGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(max-width:720px){.moGrid{grid-template-columns:1fr}}
+.moStage{display:grid;place-items:center;height:104px;margin-bottom:14px;border-radius:14px;overflow:hidden;
+  border:1px solid var(--line);
+  background:radial-gradient(72% 86% at 50% 0%,rgba(255,255,255,.075),rgba(255,255,255,.012))}
+.moBox{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;font-family:var(--mono);
+  font-size:13px;font-weight:700;color:#0a0b0f;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.moBadge{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:999px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.09em;color:#0a0b0f;background:var(--accent2)}
+.moBar{width:64%;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.moRows{display:grid;gap:7px;width:64%}
+.moRows i{display:block;height:10px;border-radius:999px;background:rgba(255,255,255,.34)}
+.moRows i:nth-child(2){width:82%;background:rgba(255,255,255,.24)}
+.moRows i:nth-child(3){width:64%;background:rgba(255,255,255,.16)}
+.moActs{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.miniBtn{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;padding:0 14px;border-radius:11px;border:1px solid var(--line2);background:rgba(255,255,255,.05);
+  color:#e7ecf5;font-family:var(--sans);font-size:13.5px;font-weight:600;cursor:pointer;
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),border-color .18s ease,background-color .18s ease}
+.miniBtn:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--accent2) 50%,var(--line2))}
+.miniBtn.is-done{background:color-mix(in srgb,var(--accent2) 20%,transparent);
+  border-color:color-mix(in srgb,var(--accent2) 58%,transparent)}
+@keyframes moRise{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+@keyframes moPop{0%{opacity:0;transform:scale(.8)}62%{opacity:1;transform:scale(1.07)}100%{opacity:1;transform:scale(1)}}
+@keyframes moSlide{from{opacity:0;transform:translate3d(-20px,0,0)}to{opacity:1;transform:none}}
+@keyframes moRow{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+.is-play.moBox{animation:moRise .5s cubic-bezier(.2,.8,.2,1) both}
+.is-play.moBadge{animation:moPop .52s cubic-bezier(.2,.8,.2,1) both}
+.is-play.moBar{animation:moSlide .46s cubic-bezier(.2,.8,.2,1) both}
+.is-play.moRows i{animation:moRow .46s cubic-bezier(.2,.8,.2,1) both}
+.is-play.moRows i:nth-child(2){animation-delay:.07s}
+.is-play.moRows i:nth-child(3){animation-delay:.14s}
+
 :root{--accent:#c084fc;--accent2:#67e8f9}
 </style>
 </head>
@@ -213,7 +320,7 @@ footer{margin:96px 0 0;border-top:1px solid var(--line);
 <header class="top"><div class="wrap in">
   <a class="brand" href="https://changgi.archives.ai.kr"><span class="mk">D</span><span>송창기<small>Archive</small></span></a>
   <nav class="nav" aria-label="주요 섹션">
-    <a href="#features">기능</a><a href="#stack">구조</a><a href="#start">실행</a>
+    <a href="#features">기능</a><a href="#stack">구조</a><a href="#light">조명</a><a href="#motion">모션</a><a href="#start">실행</a>
     <a class="gh" href="https://github.com/changgi/design-studio">GitHub ↗</a>
   </nav>
 </div></header>
@@ -223,7 +330,7 @@ footer{margin:96px 0 0;border-top:1px solid var(--line);
     <h1 class="reveal d1">PDF 한 장이,<br><span class="grad">편집 가능한 디자인</span>이 된다.</h1>
     <p class="lede reveal d2">브라우저에서 PDF를 올리면 문서 제목·본문·표·목록을 반영한 페이지/슬라이드 디자인(JSON 트리)을 만들어 줍니다. 요소를 옮기고 문구를 고친 뒤 HTML 또는 React 코드로 내려받습니다. 빌드 도구 없이 React 18 + Babel(CDN)만 씁니다.</p>
     <div class="actions reveal d3"><a class="btn primary" href="./studio.html">스튜디오 열기<span class="ar">↗</span></a><a class="btn " href="https://github.com/changgi/design-studio">GitHub 저장소<span class="ar">↗</span></a></div>
-    <div class="stats reveal d4"><div class="stat"><b>1,871</b><span>줄 HTML</span></div><div class="stat"><b>29/29</b><span>검증 통과</span></div><div class="stat"><b>3</b><span>CORS 헤더</span></div><div class="stat"><b>20MB</b><span>PDF 제한</span></div></div>
+    <div class="stats reveal d4"><div class="stat"><b>1,871</b><span>줄 HTML</span></div><div class="stat"><b>29/29</b><span>검증 통과</span></div><div class="stat"><b>3</b><span>CORS 헤더</span></div><div class="stat"><b>20MB</b><span>PDF 제한</span></div><div class="stat"><b>100.0</b><span>디자인 17선 A+</span></div></div>
   </section>
 
   <section id="features">
@@ -279,6 +386,65 @@ footer{margin:96px 0 0;border-top:1px solid var(--line);
 
 
 
+  <section id="light">
+    <div class="shead"><span class="snum">04 / LIGHTING</span><h2>골든 아워에서 황혼까지, 절차적 하늘</h2><p>Three.js 조명 레퍼런스 golden-line을 캔버스·CSS 프리셋으로</p></div>
+    <div class="light-grid">
+      <div class="stagecol">
+        <div class="stage" id="skyStage">
+          <canvas id="skyCanvas" role="img" aria-label="골든 아워에서 황혼으로 가는 절차적 하늘 프리뷰"></canvas>
+          <span class="stage-tag"><i></i>Golden Hour → Dusk</span>
+          <div class="stage-meta">
+            <span><b id="stageTime">17:16</b> · 태양 고도 <b id="stageElev">+6.7°</b></span>
+            <span>절차적 · 이미지 0KB</span>
+          </div>
+        </div>
+        <div class="sw" id="skySw" aria-hidden="true"></div>
+      </div>
+      <div class="panel lc">
+        <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>light preset</b></div>
+        <div class="lcbody">
+          <p class="lcLead">태양 고도 하나로 하늘 5색·글로우·산 실루엣을 매 프레임 계산합니다. 프리셋을 누르거나 타임라인을 끌어 보세요.</p>
+          <div class="presets" role="group" aria-label="조명 프리셋">
+            <button type="button" class="pchip" data-t="0.04" aria-pressed="true">골든 아워<span>17:16 · 고도 +6.7°</span></button>
+            <button type="button" class="pchip" data-t="0.40" aria-pressed="false">선셋<span>18:10 · 고도 -0.1°</span></button>
+            <button type="button" class="pchip" data-t="0.70" aria-pressed="false">블루 아워<span>18:55 · 고도 -5.8°</span></button>
+            <button type="button" class="pchip" data-t="0.96" aria-pressed="false">황혼<span>19:34 · 고도 -10.7°</span></button>
+          </div>
+          <label class="rangeLabel" for="skyT">태양 고도 · 시간</label>
+          <input id="skyT" type="range" min="0" max="100" step="1" value="4" aria-describedby="rangeFoot">
+          <div class="rangeFoot" id="rangeFoot"><span>고도 <b id="skyElev">+6.7°</b></span><span>시각 <b id="skyTime">17:16</b></span></div>
+          <div class="lcActions">
+            <button type="button" class="btn sm" id="skyPlay" aria-pressed="true">⏸ 자동 재생</button>
+          </div>
+          <p class="lcNote">자동 재생은 화면에 보일 때만 돌고, <b>prefers-reduced-motion</b> 환경에서는 처음부터 멈춰 있습니다.</p>
+        </div>
+      </div>
+    </div>
+    <div class="panel codepanel">
+      <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>copy.css</b><span class="now">현재 프리셋 · 실시간 갱신</span></div>
+      <div class="codewrap">
+        <pre id="skyCss" aria-label="현재 프리셋의 CSS 그라데이션 코드"></pre>
+        <div class="codenote">
+          <h3>그대로 붙여넣기</h3>
+          <p>토큰 7개와 <code>--sky</code> 한 줄이면 같은 하늘이 됩니다. 프리셋을 바꾸면 코드도 같이 바뀝니다.</p>
+          <p>글로우는 <code>::after</code>의 <code>mix-blend-mode:screen</code> — 이미지 파일 없이 0KB입니다.</p>
+          <button type="button" class="btn sm" id="skyCopy" data-label="CSS 복사">CSS 복사</button>
+        </div>
+      </div>
+      <div class="codefoot"><span>5색 스톱 + 글로우 2종 — <code>--sky</code> 한 줄로 붙여넣기</span><span>이미지 파일 없이 그라데이션만</span></div>
+    </div>
+  </section>
+
+  <section id="motion">
+    <div class="shead"><span class="snum">05 / MOTION 60FPS</span><h2>60fps 모션 프리셋</h2><p>transform·opacity만 · prefers-reduced-motion 준수</p></div>
+    <div class="moGrid">
+      <article class="card"><div class="moStage"><span class="moBox" data-demo="rise">Aa</span></div><h3>Rise — 등장</h3><p>14px 아래에서 페이드 인. 카드·문단이 화면에 처음 들어올 때 한 번만 재생합니다.</p><div class="moActs"><button type="button" class="miniBtn" data-replay="rise">▶ 재생</button><button type="button" class="miniBtn" data-copykey="rise" data-label="CSS 복사">CSS 복사</button></div></article>
+      <article class="card"><div class="moStage"><span class="moBadge" data-demo="pop">NEW</span></div><h3>Pop — 배지·칩</h3><p>0.8배에서 살짝 넘겼다가(1.07) 제자리로. 작은 상태 변화에만 씁니다.</p><div class="moActs"><button type="button" class="miniBtn" data-replay="pop">▶ 재생</button><button type="button" class="miniBtn" data-copykey="pop" data-label="CSS 복사">CSS 복사</button></div></article>
+      <article class="card"><div class="moStage"><span class="moBar" data-demo="slide"></span></div><h3>Slide — 가로 등장</h3><p>왼쪽 20px에서 들어옵니다. 진행바·토스트처럼 방향이 있는 요소에.</p><div class="moActs"><button type="button" class="miniBtn" data-replay="slide">▶ 재생</button><button type="button" class="miniBtn" data-copykey="slide" data-label="CSS 복사">CSS 복사</button></div></article>
+      <article class="card"><div class="moStage"><div class="moRows" data-demo="stagger"><i></i><i></i><i></i></div></div><h3>Stagger — 목록 3단</h3><p>같은 트랜지션에 70ms씩 늦춰 순서를 만듭니다. 목록·표 행에.</p><div class="moActs"><button type="button" class="miniBtn" data-replay="stagger">▶ 재생</button><button type="button" class="miniBtn" data-copykey="stagger" data-label="CSS 복사">CSS 복사</button></div></article>
+    </div>
+  </section>
+
   <div class="note">
     <div class="shield">🔒</div>
     <div>
@@ -293,7 +459,7 @@ footer{margin:96px 0 0;border-top:1px solid var(--line);
     <div class="fcol">
       <a class="fb" href="https://changgi.archives.ai.kr"><span class="mk">D</span><span>NAK Design Studio v2.0<small>송창기 · Archive</small></span></a>
       <p class="fdesc">PDF를 올리면 디자인이 나오는 단일 HTML 스튜디오</p>
-      <div class="fmeta">© 2026 송창기 · 공개 아카이브 저장소<br>버전 v1.0.0 · 최종 갱신 2026-12-06</div>
+      <div class="fmeta">© 2026 송창기 · 공개 아카이브 저장소<br>버전 v1.1.0 · 최종 갱신 2026-12-06</div>
     </div>
     <div class="fcol">
       <h4>저장소 · 문서</h4>
@@ -308,14 +474,327 @@ footer{margin:96px 0 0;border-top:1px solid var(--line);
       <h4>실행 안내</h4>
       <p class="fsmall">이 페이지는 <code>docs/</code>의 정적 쇼케이스입니다. 저장소를 클론한 뒤 위 <b>03 / GET STARTED</b>의 명령과 <code>README.md</code> 절차를 그대로 따르면 됩니다.</p>
       <h4>출처 · 고지</h4>
-      <p class="fsmall">Claude 웹세션 산출물을 정리한 공개 아카이브 · 원본 저장소 <code>changgi/design-studio</code> · GitHub Pages(<code>docs/</code>)로 게시</p>
+      <p class="fsmall">Claude 웹세션 산출물을 정리한 공개 아카이브 · 원본 저장소 <code>changgi/design-studio</code> · 조명 레퍼런스 <code>StarKnightt/golden-line</code> · GitHub Pages(<code>docs/</code>)로 게시</p>
     </div>
   </div>
   <div class="fbot">
     <span>CLAUDE WEB SESSION ARCHIVE · TOP 10</span>
-    <span class="fbot-links"><a href="#features">기능</a><a href="#stack">구조</a><a href="#start">실행</a><a href="https://github.com/changgi">GitHub</a></span>
+    <span class="fbot-links"><a href="#features">기능</a><a href="#stack">구조</a><a href="#light">조명</a><a href="#motion">모션</a><a href="#start">실행</a><a href="https://github.com/changgi">GitHub</a></span>
   </div>
 </div>
 </footer>
+<script>
+(function(){
+  "use strict";
+
+  /* ── 공통: 클립보드 복사 ──────────────────────────────────── */
+  function copyText(text, btn){
+    var label = btn.getAttribute('data-label') || btn.textContent;
+    var done = function(){
+      btn.classList.add('is-done');
+      btn.textContent = '복사됨 ✓';
+      clearTimeout(btn._t);
+      btn._t = setTimeout(function(){ btn.classList.remove('is-done'); btn.textContent = label; }, 1600);
+    };
+    var fallback = function(){
+      try{
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly','');
+        ta.style.position='fixed'; ta.style.left='-9999px';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        done();
+      }catch(e){ /* 조용히 무시 */ }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  }
+
+  /* ── 04 / 골든 아워 → 황혼 절차적 하늘 ─────────────────────── */
+  var canvas = document.getElementById('skyCanvas');
+  if (canvas && canvas.getContext){
+    var stage = document.getElementById('skyStage');
+    var ctx = canvas.getContext('2d');
+    var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches:false };
+
+    var KEYS = [
+      {t:0.00, s:['#2C5B93','#6E9BC9','#C9B394','#FFD9A6','#FFB36B'], sun:'#FFFBE8', glow:'#FFB968'},
+      {t:0.42, s:['#33356B','#7B5A86','#C47070','#FF9B60','#F06B4A'], sun:'#FFD08A', glow:'#FF7C4D'},
+      {t:0.72, s:['#101C3D','#26386B','#55538C','#B0718A','#D08A6A'], sun:'#FFB07A', glow:'#8C6FA8'},
+      {t:1.00, s:['#070C1E','#101A3C','#232C55','#3F3A5E','#5A4A5E'], sun:'#6D5A78', glow:'#43365A'}
+    ];
+
+    function rgbOf(h){ h = String(h).replace('#',''); return [parseInt(h.substr(0,2),16), parseInt(h.substr(2,2),16), parseInt(h.substr(4,2),16)]; }
+    function hex2(n){ n = Math.max(0, Math.min(255, Math.round(n))); return ('0' + n.toString(16)).slice(-2); }
+    function mix(a,b,k){ var A=rgbOf(a), B=rgbOf(b); return '#'+hex2(A[0]+(B[0]-A[0])*k)+hex2(A[1]+(B[1]-A[1])*k)+hex2(A[2]+(B[2]-A[2])*k); }
+    function rgba(h,a){ var c=rgbOf(h); return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'; }
+    function pal(t){
+      t = Math.max(0, Math.min(1, t));
+      var i = 0;
+      while (i < KEYS.length-2 && t > KEYS[i+1].t) { i++; }
+      var a = KEYS[i], b = KEYS[i+1], k = (t - a.t) / ((b.t - a.t) || 1), s = [];
+      for (var j=0; j<5; j++){ s.push(mix(a.s[j], b.s[j], k)); }
+      return { s:s, sun:mix(a.sun,b.sun,k), glow:mix(a.glow,b.glow,k) };
+    }
+
+    var W = 640, H = 360, clock = 0, t = 0.04, dir = 1;
+    var playing = !mq.matches, visible = true, raf = 0, lastTs = 0, lastPct = -1;
+
+    function draw(tv, tk){
+      if (!W || !H) return;
+      var p = pal(tv);
+      var hz = H * 0.70;
+      var sunX = W * (0.24 + 0.50 * tv);
+      var elev = 7.5 - 19 * tv;
+      var sunY = hz - Math.sin(elev * Math.PI / 180) * (H * 1.05);
+      var sunR = Math.max(9, W * 0.019);
+
+      var g = ctx.createLinearGradient(0, 0, 0, hz * 1.04);
+      g.addColorStop(0, p.s[0]); g.addColorStop(.30, p.s[1]); g.addColorStop(.60, p.s[2]);
+      g.addColorStop(.82, p.s[3]); g.addColorStop(1, p.s[4]);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+      var gA = 0.10 + 0.60 * Math.exp(-Math.pow((tv - 0.42) / 0.30, 2));
+      var rg = ctx.createRadialGradient(sunX, hz, 0, sunX, hz, W * 0.80);
+      rg.addColorStop(0, rgba(p.glow, Math.min(.92, gA)));
+      rg.addColorStop(.45, rgba(p.glow, gA * 0.34));
+      rg.addColorStop(1, rgba(p.glow, 0));
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+
+      var cloudA = 0.20 + 0.30 * (1 - tv);
+      for (var i=0; i<3; i++){
+        var cy = hz * (0.28 + 0.17 * i);
+        var cx = ((tk * 0.004 * (i + 1)) % (W * 1.7)) - W * 0.25;
+        var cc = mix(p.s[3], p.s[1], 0.18 + i * 0.30);
+        ctx.save();
+        ctx.translate(cx, cy); ctx.scale(2.9, 0.30);
+        var cg = ctx.createRadialGradient(0, 0, 0, 0, 0, W * 0.20);
+        cg.addColorStop(0, rgba(cc, cloudA));
+        cg.addColorStop(1, rgba(cc, 0));
+        ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, W * 0.20, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      if (sunY > -sunR * 7) {
+        var sg = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunR * 9);
+        sg.addColorStop(0, rgba(p.sun, .95));
+        sg.addColorStop(.16, rgba(p.sun, .55));
+        sg.addColorStop(1, rgba(p.sun, 0));
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sunX, sunY, sunR * 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = p.sun; ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2); ctx.fill();
+      }
+
+      function ridge(baseY, amp, freq, phase, color, alpha){
+        ctx.globalAlpha = alpha; ctx.fillStyle = color;
+        ctx.beginPath(); ctx.moveTo(0, H);
+        var step = Math.max(3, W / 240);
+        for (var x=0; x<=W; x+=step){
+          var u = x / W;
+          var y = baseY - amp * (0.55 * Math.sin(u * freq * 6.283 + phase)
+                + 0.28 * Math.sin(u * freq * 2.7 + phase * 1.7)
+                + 0.17 * Math.sin(u * freq * 5.3 + phase * 3.1));
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(W, H); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+      }
+      ridge(hz + H * 0.02, H * 0.10, 1.10, 1.2, mix(p.s[2], p.s[3], 0.35), 0.55);
+      ridge(hz + H * 0.07, H * 0.13, 0.80, 2.6, mix(p.s[1], '#0b1020', 0.62), 0.85);
+      ridge(hz + H * 0.12, H * 0.17, 0.55, 4.1, mix(p.s[0], '#05070d', 0.80), 1);
+
+      var sa = Math.max(0, Math.min(1, (tv - 0.55) / 0.42));
+      if (sa > 0.01){
+        for (var k=0; k<56; k++){
+          var sx = ((k * 73.7) % 100) / 100 * W;
+          var sy = ((k * 41.3) % 100) / 100 * hz * 0.80;
+          var tw = 0.55 + 0.45 * Math.sin(tk * 0.0016 + k);
+          ctx.globalAlpha = sa * tw * 0.92; ctx.fillStyle = '#ffffff';
+          ctx.fillRect(sx, sy, 1.6, 1.6);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      var vg = ctx.createLinearGradient(0, H * 0.55, 0, H);
+      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.30)');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    }
+
+    function resize(){
+      var r = stage.getBoundingClientRect();
+      var w = Math.max(280, Math.round(r.width)), h = Math.max(150, Math.round(r.height));
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = w; H = h;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(t, clock);
+    }
+
+    var swWrap = document.getElementById('skySw');
+    var swBits = [];
+    if (swWrap){
+      for (var s=0; s<5; s++){
+        var box = document.createElement('div');
+        var chip = document.createElement('i'); var lab = document.createElement('span');
+        box.appendChild(chip); box.appendChild(lab); swWrap.appendChild(box);
+        swBits.push({ chip:chip, lab:lab });
+      }
+    }
+
+    var elTime = document.getElementById('skyTime');
+    var elElev = document.getElementById('skyElev');
+    var elStageTime = document.getElementById('stageTime');
+    var elStageElev = document.getElementById('stageElev');
+    var elCss = document.getElementById('skyCss');
+    var slider = document.getElementById('skyT');
+    var playBtn = document.getElementById('skyPlay');
+    var copyBtn = document.getElementById('skyCopy');
+    var chips = document.querySelectorAll('.pchip');
+
+    function skyCssText(p){
+      return ':root{\n'
+        + '  --sky-0:' + p.s[0] + ';\n'
+        + '  --sky-1:' + p.s[1] + ';\n'
+        + '  --sky-2:' + p.s[2] + ';\n'
+        + '  --sky-3:' + p.s[3] + ';\n'
+        + '  --sky-4:' + p.s[4] + ';\n'
+        + '  --sun:' + p.sun + ';  --glow:' + p.glow + ';\n'
+        + '  --sky:linear-gradient(180deg,\n'
+        + '    var(--sky-0) 0%, var(--sky-1) 30%,\n'
+        + '    var(--sky-2) 60%, var(--sky-3) 82%,\n'
+        + '    var(--sky-4) 100%);\n'
+        + '}\n.sky{background:var(--sky);position:relative}\n'
+        + '.sky::after{content:"";position:absolute;inset:0;\n'
+        + '  background:radial-gradient(58% 40% at var(--sun-x,60%) 68%,\n'
+        + '    var(--glow), transparent 72%);mix-blend-mode:screen}\n';
+    }
+
+    function setPlayLabel(){
+      if (!playBtn) return;
+      playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      playBtn.textContent = playing ? '⏸ 자동 재생' : '▶ 자동 재생';
+    }
+
+    function sync(force){
+      var pct = Math.round(t * 100);
+      if (!force && pct === lastPct) return;
+      lastPct = pct;
+      var p = pal(t);
+      var mins = 17 * 60 + 10 + t * 150;
+      var hh = Math.floor(mins / 60), mm = Math.round(mins % 60);
+      if (mm === 60){ mm = 0; hh++; }
+      var ts = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+      var elev = 7.5 - 19 * t;
+      var es = (elev >= 0 ? '+' : '') + elev.toFixed(1) + '°';
+      if (elTime) elTime.textContent = ts;
+      if (elElev) elElev.textContent = es;
+      if (elStageTime) elStageTime.textContent = ts;
+      if (elStageElev) elStageElev.textContent = es;
+      if (slider && document.activeElement !== slider) slider.value = String(pct);
+      for (var i=0; i<swBits.length; i++){
+        swBits[i].chip.style.background = p.s[i];
+        swBits[i].lab.textContent = p.s[i].replace('#','').toLowerCase();
+      }
+      for (var c=0; c<chips.length; c++){
+        var ct = parseFloat(chips[c].getAttribute('data-t'));
+        chips[c].setAttribute('aria-pressed', Math.abs(ct - t) < 0.012 ? 'true' : 'false');
+      }
+      if (elCss) elCss.textContent = skyCssText(p);
+      canvas.setAttribute('aria-label', '절차적 하늘 프리뷰 — ' + ts + ', 태양 고도 ' + es);
+    }
+
+    function tick(ts){
+      raf = 0;
+      var dt = lastTs ? Math.min(64, ts - lastTs) : 16;
+      lastTs = ts; clock = ts;
+      t += dir * dt / 14000;
+      if (t >= 1){ t = 1; dir = -1; } else if (t <= 0){ t = 0; dir = 1; }
+      draw(t, clock); sync(false);
+      raf = requestAnimationFrame(tick);
+    }
+    function start(){
+      if (!raf && playing && visible && !document.hidden && !mq.matches){ lastTs = 0; raf = requestAnimationFrame(tick); }
+      else if (playing && mq.matches){ lastTs = 0; raf = requestAnimationFrame(tick); }
+    }
+    function stop(){ if (raf){ cancelAnimationFrame(raf); raf = 0; } }
+
+    if (playBtn){
+      playBtn.addEventListener('click', function(){
+        playing = !playing;
+        setPlayLabel();
+        if (playing) { start(); } else { stop(); draw(t, clock); }
+      });
+    }
+    if (copyBtn){
+      copyBtn.addEventListener('click', function(){ copyText(skyCssText(pal(t)), copyBtn); });
+    }
+    if (slider){
+      slider.addEventListener('input', function(){
+        t = (parseFloat(slider.value) || 0) / 100;
+        playing = false; stop(); setPlayLabel();
+        draw(t, clock || 0); sync(true);
+      });
+    }
+    for (var ci=0; ci<chips.length; ci++){
+      chips[ci].addEventListener('click', function(){
+        t = parseFloat(this.getAttribute('data-t')) || 0;
+        playing = false; stop(); setPlayLabel();
+        draw(t, clock || 0); sync(true);
+      });
+    }
+
+    var rt = 0;
+    window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(resize, 140); });
+    window.addEventListener('load', resize);
+    document.addEventListener('visibilitychange', function(){ if (document.hidden){ stop(); } else if (playing){ start(); } });
+    if ('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){
+        visible = es[0].isIntersecting;
+        if (visible){ if (playing) start(); } else { stop(); }
+      }, { threshold: 0.04 }).observe(stage);
+    } else { start(); }
+
+    resize();
+    sync(true);
+    setPlayLabel();
+    if (playing && !mq.matches) { start(); }
+  }
+
+  /* ── 05 / 60fps 모션 프리셋 ──────────────────────────────── */
+  var SNIP = {
+    rise: '@keyframes rise{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}\n'
+      + '.rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}\n\n'
+      + '@media (prefers-reduced-motion:reduce){.rise{animation:none}}',
+    pop: '@keyframes pop{0%{opacity:0;transform:scale(.8)}62%{opacity:1;transform:scale(1.07)}100%{opacity:1;transform:scale(1)}}\n'
+      + '.pop{animation:pop .52s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 50%}\n\n'
+      + '@media (prefers-reduced-motion:reduce){.pop{animation:none}}',
+    slide: '@keyframes slide{from{opacity:0;transform:translate3d(-20px,0,0)}to{opacity:1;transform:none}}\n'
+      + '.slide{animation:slide .46s cubic-bezier(.2,.8,.2,1) both}\n\n'
+      + '@media (prefers-reduced-motion:reduce){.slide{animation:none}}',
+    stagger: '@keyframes rowIn{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}\n'
+      + '.rows li{animation:rowIn .46s cubic-bezier(.2,.8,.2,1) both}\n'
+      + '.rows li:nth-child(2){animation-delay:.07s}\n'
+      + '.rows li:nth-child(3){animation-delay:.14s}\n\n'
+      + '@media (prefers-reduced-motion:reduce){.rows li{animation:none}}'
+  };
+  var replayBtns = document.querySelectorAll('[data-replay]');
+  for (var ri=0; ri<replayBtns.length; ri++){
+    replayBtns[ri].addEventListener('click', function(){
+      var key = this.getAttribute('data-replay');
+      var target = document.querySelector('[data-demo="' + key + '"]');
+      if (!target) return;
+      target.classList.remove('is-play');
+      void target.offsetWidth;
+      target.classList.add('is-play');
+    });
+  }
+  var copyBtns = document.querySelectorAll('[data-copykey]');
+  for (var ki=0; ki<copyBtns.length; ki++){
+    copyBtns[ki].addEventListener('click', function(){
+      var key = this.getAttribute('data-copykey');
+      if (SNIP[key]) copyText(SNIP[key], this);
+    });
+  }
+})();
+</script>
 </body>
 </html>
