@@ -1,0 +1,13 @@
+# secrets
+.env
+.env.*
+private/
+secrets/
+*.pem
+*.key
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
