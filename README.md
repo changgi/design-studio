@@ -1,5 +1,7 @@
 # 🎨 NAK Design Studio v2.0 — 단일 HTML 디자인 스튜디오
 
+> 🔗 **쇼케이스 사이트**: https://design-studio.archives.ai.kr/ · 저장소는 **public** 입니다.
+
 **파일 하나(`design-studio-v2.html`)로 동작하는 브라우저 기반 디자인 스튜디오.** PDF를 올리면 그 내용을 읽어 웹 페이지·슬라이드 디자인(JSON 트리)을 생성하고, 편집한 뒤 HTML/React 코드로 내려받습니다.
 React 18 + Babel(CDN)만 쓰고 빌드 도구가 필요 없습니다.
 
@@ -10,7 +12,7 @@ React 18 + Babel(CDN)만 쓰고 빌드 도구가 필요 없습니다.
 | 원본 | Claude 웹세션 「펜슬 같은 AI 디자인 도구 만들기」(Design Studio v2, 2026-02-16) |
 | 세션 URL | https://claude.ai/chat/5c61c7cd-1cbc-45ae-a2c2-137101ae2b20 |
 | 산출물 | `design-studio-v2.html`(1,871줄) + `design-studio-v2.jsx`(1,824줄, Claude Artifacts용 동기화본) |
-| 아카이브 정리 | 2026-12-06 (스캔 0건, private) |
+| 아카이브 정리 | 2026-12-06 (스캔 0건, public) |
 
 ## 구성
 
