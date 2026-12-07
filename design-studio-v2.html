@@ -3,11 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NAK Design Studio v2.0 — 국가기록원 교육센터 AI 디자인 시스템</title>
+<title>NAK Design Studio v2.1.0 — 국가기록원 교육센터 AI 디자인 시스템</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body, #root { height: 100%; width: 100%; overflow: hidden; }
   body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; }
+  /* 접근성 — 모션 최소화 */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+  /* 접근성 — 손가락 터치 44px (모바일 UI) */
+  @media (max-width: 900px) {
+    button, [role="button"], a[href], input, select, textarea { min-height: 44px; min-width: 44px; }
+    nav a[href], footer a[href] { display: inline-flex; align-items: center; }
+    /* 좁은 화면에서는 축소 미리보기 대신 실제 크기로 — 팬(가로 스크롤)으로 확인 */
+    .canvas-scale { transform: none !important; }
+    /* 상단 도구 바는 좁은 화면에서 가로 스크롤 — 모든 탭·내보내기에 닿을 수 있게 */
+    .topbar { overflow-x: auto; overflow-y: hidden; }
+    .topbar > * { flex-shrink: 0; }
+    .topbar::-webkit-scrollbar { height: 3px; }
+  }
+  /* 미세 등장 모션 (reduced-motion 에서는 위 규칙으로 완전 차단) */
+  @keyframes studioEnter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  [data-canvas-page] { animation: studioEnter 240ms cubic-bezier(.2,.8,.2,1) both; }
+  /* 캔버스(디자인 미리보기)는 밝은 종이 위에 그려지므로 기본 글자색을 어둡게 */
+  [data-canvas-page] { color: #1A1A1A; }
 </style>
 <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
@@ -19,7 +39,7 @@
 const { useState, useEffect, useRef, useCallback } = React;
 
 // ============================================================
-// NAK Design Studio v2.0 — 국가기록원 교육센터 AI 디자인 시스템
+// NAK Design Studio v2.1.0 — 국가기록원 교육센터 AI 디자인 시스템
 // ============================================================
 
 const genId = (() => { let c = 0; return () => `n${Date.now()}-${c++}`; })();
@@ -33,8 +53,8 @@ const PALETTE = [
   { type: "text", label: "제목 H1", icon: "🔤", ds: { fontSize: "36px", fontWeight: "800" }, dc: "제목을 입력하세요", tag: "h1" },
   { type: "text", label: "제목 H2", icon: "🔡", ds: { fontSize: "24px", fontWeight: "700" }, dc: "소제목", tag: "h2" },
   { type: "text", label: "본문", icon: "✏️", ds: { fontSize: "16px", lineHeight: "1.6" }, dc: "텍스트를 입력하세요", tag: "p" },
-  { type: "button", label: "버튼", icon: "🔘", ds: { padding: "12px 32px", background: "#E8573A", color: "#fff", border: "none", borderRadius: "8px", fontSize: "16px", fontWeight: "600", cursor: "pointer" }, dc: "버튼" },
-  { type: "badge", label: "배지", icon: "🏷️", ds: { display: "inline-block", padding: "4px 12px", background: "#E8573A", color: "#fff", borderRadius: "20px", fontSize: "12px", fontWeight: "600" }, dc: "NEW" },
+  { type: "button", label: "버튼", icon: "🔘", ds: { padding: "12px 32px", background: "#C4452C", color: "#fff", border: "none", borderRadius: "8px", fontSize: "16px", fontWeight: "600", cursor: "pointer" }, dc: "버튼" },
+  { type: "badge", label: "배지", icon: "🏷️", ds: { display: "inline-block", padding: "4px 12px", background: "#C4452C", color: "#fff", borderRadius: "20px", fontSize: "12px", fontWeight: "600" }, dc: "NEW" },
   { type: "link", label: "링크", icon: "🔗", ds: { color: "#2E5F8A", fontSize: "14px", textDecoration: "underline", cursor: "pointer" }, dc: "링크 텍스트", extra: { href: "", target: "_blank" } },
   { type: "nav", label: "네비게이션", icon: "🧭", ds: { display: "flex", gap: "24px" }, dc: "", container: true },
   { type: "footer", label: "푸터", icon: "🔚", ds: { padding: "32px", background: "#0F2440", color: "#fff", textAlign: "center" }, dc: "© 2026 국가기록원", container: true },
@@ -61,9 +81,13 @@ const TMPLS = {
       {type:"section",id:"hero",style:{padding:"80px 32px",textAlign:"center",background:"linear-gradient(135deg,#1B3A5C 0%,#2E5F8A 100%)",color:"#fff"},children:[
         {type:"text",id:"ht",tag:"h1",content:"기록관리 전문인력 양성",style:{fontSize:"48px",fontWeight:"800",marginBottom:"16px",letterSpacing:"-1px"}},
         {type:"text",id:"hp",tag:"p",content:"체계적인 교육과정으로 기록관리 전문성을 높이세요",style:{fontSize:"20px",opacity:"0.85",maxWidth:"600px",margin:"0 auto"}},
-        {type:"button",id:"hb",content:"교육과정 보기",style:{marginTop:"32px",padding:"16px 40px",background:"#E8573A",color:"#fff",border:"none",borderRadius:"8px",fontSize:"18px",fontWeight:"600",cursor:"pointer"}},
+        {type:"button",id:"hb",content:"교육과정 보기",style:{marginTop:"32px",padding:"16px 40px",background:"#C4452C",color:"#fff",border:"none",borderRadius:"8px",fontSize:"18px",fontWeight:"600",cursor:"pointer"}},
       ]},
-      {type:"section",id:"feat",style:{padding:"64px 32px",display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:"32px",maxWidth:"1200px",margin:"0 auto"},children:[
+      {type:"section",id:"feat-h",style:{padding:"64px 32px 0",textAlign:"center",maxWidth:"1200px",margin:"0 auto"},children:[
+        {type:"text",id:"fh",tag:"h2",content:"교육과정",style:{fontSize:"32px",fontWeight:"800",color:"#1B3A5C",marginBottom:"8px"}},
+        {type:"text",id:"fhs",tag:"p",content:"국가기록원 기록관리교육센터가 운영하는 대표 과정",style:{color:"#6B6B6B",fontSize:"16px",margin:"0 auto"}},
+      ]},
+      {type:"section",id:"feat",style:{padding:"40px 32px 64px",display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:"32px",maxWidth:"1200px",margin:"0 auto"},children:[
         {type:"card",id:"c1",style:{padding:"32px",background:"#fff",borderRadius:"12px",boxShadow:"0 4px 12px rgba(0,0,0,0.08)",textAlign:"center"},children:[
           {type:"text",id:"c1i",content:"📚",style:{fontSize:"48px"}},
           {type:"text",id:"c1t",tag:"h3",content:"기록관리 기초과정",style:{fontSize:"20px",fontWeight:"700",margin:"16px 0 8px"}},
@@ -80,8 +104,25 @@ const TMPLS = {
           {type:"text",id:"c3d",tag:"p",content:"AI를 활용한 차세대 기록관리 기법을 배웁니다",style:{color:"#6B6B6B",lineHeight:"1.5"}},
         ]},
       ]},
-      {type:"footer",id:"ft",style:{padding:"32px",background:"#0F2440",color:"#fff",textAlign:"center"},children:[
-        {type:"text",id:"ftt",content:"© 2026 국가기록원 기록관리교육센터",style:{opacity:"0.7",fontSize:"14px"}},
+      {type:"footer",id:"ft",style:{padding:"40px 32px 28px",background:"#0F2440",color:"#fff"},children:[
+        {type:"div",id:"ftg",style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:"28px",maxWidth:"1200px",margin:"0 auto 24px",textAlign:"left"},children:[
+          {type:"div",id:"ftc1",style:{},children:[
+            {type:"text",id:"ftb",content:"국가기록원 기록관리교육센터",style:{fontWeight:"800",fontSize:"15px",marginBottom:"8px"}},
+            {type:"text",id:"ftd",content:"기록관리 전문인력 양성 과정 안내",style:{opacity:"0.8",fontSize:"13px",lineHeight:"1.6"}},
+          ]},
+          {type:"div",id:"ftc2",style:{},children:[
+            {type:"text",id:"fth1",content:"바로가기",style:{fontWeight:"700",fontSize:"12px",letterSpacing:"0.08em",marginBottom:"10px",color:"#F5E6D3"}},
+            {type:"link",id:"ftl1",content:"교육과정",href:"#feat",style:{display:"block",color:"#F5E6D3",fontSize:"13px",marginBottom:"8px"}},
+            {type:"link",id:"ftl2",content:"교육일정",href:"#schedule",style:{display:"block",color:"#F5E6D3",fontSize:"13px",marginBottom:"8px"}},
+            {type:"link",id:"ftl3",content:"자료실",href:"#archive",style:{display:"block",color:"#F5E6D3",fontSize:"13px",marginBottom:"8px"}},
+          ]},
+          {type:"div",id:"ftc3",style:{},children:[
+            {type:"text",id:"fth2",content:"문의·출처",style:{fontWeight:"700",fontSize:"12px",letterSpacing:"0.08em",marginBottom:"10px",color:"#F5E6D3"}},
+            {type:"text",id:"ftp",content:"02-721-0000 · edu@archives.go.kr",style:{opacity:"0.8",fontSize:"13px",lineHeight:"1.6"}},
+            {type:"link",id:"ftl4",content:"국가기록원 홈페이지",href:"https://www.archives.go.kr",style:{display:"block",color:"#F5E6D3",fontSize:"13px",marginTop:"8px"}},
+          ]},
+        ]},
+        {type:"text",id:"ftt",content:"© 2026 국가기록원 기록관리교육센터 · NAK Design Studio v2.1.0 · 최종 갱신 2026-12-08",style:{opacity:"0.75",fontSize:"13px",textAlign:"center",paddingTop:"20px",borderTop:"1px solid rgba(255,255,255,0.15)"}},
       ]},
     ]}
   },
@@ -93,7 +134,7 @@ const TMPLS = {
         {type:"text",id:"mt",content:"오늘의 학습",style:{fontSize:"24px",fontWeight:"800",marginTop:"4px"}},
       ]},
       {type:"section",id:"mb",style:{padding:"20px 24px"},children:[
-        {type:"card",id:"mc1",style:{padding:"20px",background:"linear-gradient(135deg,#E8573A,#FF7A5C)",borderRadius:"16px",color:"#fff",marginBottom:"16px"},children:[
+        {type:"card",id:"mc1",style:{padding:"20px",background:"linear-gradient(135deg,#C4452C,#FF7A5C)",borderRadius:"16px",color:"#fff",marginBottom:"16px"},children:[
           {type:"badge",id:"mbg",content:"진행중",style:{display:"inline-block",padding:"4px 10px",background:"rgba(255,255,255,0.25)",borderRadius:"12px",fontSize:"11px",fontWeight:"600"}},
           {type:"text",id:"mcn",tag:"h3",content:"AI 활용 기록관리 실무",style:{fontSize:"18px",fontWeight:"700",margin:"10px 0 6px"}},
           {type:"text",id:"mcd",content:"3/15 ~ 3/19 | 60% 완료",style:{fontSize:"13px",opacity:"0.85"}},
@@ -135,7 +176,7 @@ const TMPLS = {
           ]},
           {type:"card",id:"s2",style:{padding:"20px",background:"#fff",borderRadius:"12px",boxShadow:"0 2px 8px rgba(0,0,0,0.06)"},children:[
             {type:"text",id:"s2l",content:"수강생 수",style:{fontSize:"12px",color:"#6B6B6B"}},
-            {type:"text",id:"s2v",content:"1,247",style:{fontSize:"32px",fontWeight:"800",color:"#E8573A"}},
+            {type:"text",id:"s2v",content:"1,247",style:{fontSize:"32px",fontWeight:"800",color:"#C4452C"}},
           ]},
           {type:"card",id:"s3",style:{padding:"20px",background:"#fff",borderRadius:"12px",boxShadow:"0 2px 8px rgba(0,0,0,0.06)"},children:[
             {type:"text",id:"s3l",content:"수료율",style:{fontSize:"12px",color:"#6B6B6B"}},
@@ -171,7 +212,7 @@ const TMPLS = {
           {type:"text",id:"fl4",content:"이메일 *",style:{fontSize:"13px",fontWeight:"600",marginBottom:"6px",display:"block"}},
           {type:"div",id:"fi4",style:{padding:"11px 14px",border:"1px solid #E0DDD8",borderRadius:"8px",fontSize:"14px",color:"#9A9A9A",background:"#FAFAF8"},content:"email@example.go.kr"},
         ]},
-        {type:"button",id:"fsb",content:"수강 신청하기",style:{width:"100%",padding:"14px",background:"#E8573A",color:"#fff",border:"none",borderRadius:"10px",fontSize:"16px",fontWeight:"700",cursor:"pointer"}},
+        {type:"button",id:"fsb",content:"수강 신청하기",style:{width:"100%",padding:"14px",background:"#C4452C",color:"#fff",border:"none",borderRadius:"10px",fontSize:"16px",fontWeight:"700",cursor:"pointer"}},
       ]},
     ]}
   },
@@ -183,7 +224,7 @@ const TMPLS = {
       ]},
       {type:"section",id:"nb",style:{maxWidth:"900px",margin:"0 auto",padding:"40px 32px"},children:[
         {type:"text",id:"nt",tag:"h1",content:"공지사항",style:{fontSize:"30px",fontWeight:"800",marginBottom:"24px"}},
-        {type:"card",id:"n1",style:{padding:"18px 20px",background:"#fff",borderRadius:"10px",boxShadow:"0 2px 8px rgba(0,0,0,0.06)",marginBottom:"10px",borderLeft:"4px solid #E8573A"},children:[
+        {type:"card",id:"n1",style:{padding:"18px 20px",background:"#fff",borderRadius:"10px",boxShadow:"0 2px 8px rgba(0,0,0,0.06)",marginBottom:"10px",borderLeft:"4px solid #C4452C"},children:[
           {type:"badge",id:"nb1",content:"중요",style:{display:"inline-block",padding:"3px 8px",background:"#FFF3E0",color:"#D4930D",borderRadius:"4px",fontSize:"11px",fontWeight:"600",marginBottom:"6px"}},
           {type:"text",id:"nn1",tag:"h3",content:"2026년 상반기 교육과정 안내",style:{fontSize:"15px",fontWeight:"700"}},
           {type:"text",id:"nd1",content:"2026.02.28",style:{fontSize:"12px",color:"#9A9A9A",marginTop:"4px"}},
@@ -205,7 +246,7 @@ const TMPLS = {
       {type:"card",id:"cc",style:{width:"720px",padding:"56px",background:"#fff",borderRadius:"4px",boxShadow:"0 8px 40px rgba(0,0,0,0.12)",border:"2px solid #D4C4B0",textAlign:"center"},children:[
         {type:"text",id:"co",content:"국가기록원",style:{fontSize:"14px",color:"#6B6B6B",letterSpacing:"4px"}},
         {type:"text",id:"ct",tag:"h1",content:"수 료 증",style:{fontSize:"44px",fontWeight:"800",color:"#1B3A5C",margin:"16px 0",letterSpacing:"12px"}},
-        {type:"div",id:"cl",style:{width:"80px",height:"3px",background:"#E8573A",margin:"0 auto 28px"},content:""},
+        {type:"div",id:"cl",style:{width:"80px",height:"3px",background:"#C4452C",margin:"0 auto 28px"},content:""},
         {type:"text",id:"cn",tag:"h2",content:"홍 길 동",style:{fontSize:"30px",fontWeight:"700",marginBottom:"8px"}},
         {type:"text",id:"cs",tag:"p",content:"위 사람은 아래의 교육과정을 성실히 이수하였으므로 이 증서를 수여합니다.",style:{fontSize:"15px",color:"#6B6B6B",lineHeight:"1.8",marginBottom:"28px"}},
         {type:"card",id:"ci",style:{padding:"20px 28px",background:"#FAFAF8",borderRadius:"8px",textAlign:"left",display:"inline-block",marginBottom:"28px"},children:[
@@ -233,7 +274,7 @@ const TMPLS = {
             {type:"text",id:"mp1v",content:"8개",style:{fontSize:"32px",fontWeight:"800",margin:"4px 0"}},
             {type:"text",id:"mp1d",content:"누적 240시간",style:{fontSize:"11px",opacity:"0.7"}},
           ]},
-          {type:"card",id:"mp2",style:{padding:"22px",background:"linear-gradient(135deg,#E8573A,#FF7A5C)",borderRadius:"14px",color:"#fff"},children:[
+          {type:"card",id:"mp2",style:{padding:"22px",background:"linear-gradient(135deg,#C4452C,#FF7A5C)",borderRadius:"14px",color:"#fff"},children:[
             {type:"text",id:"mp2l",content:"진행중 과정",style:{fontSize:"12px",opacity:"0.8"}},
             {type:"text",id:"mp2v",content:"1개",style:{fontSize:"32px",fontWeight:"800",margin:"4px 0"}},
             {type:"text",id:"mp2d",content:"60% 진행",style:{fontSize:"11px",opacity:"0.7"}},
@@ -271,7 +312,7 @@ const TMPLS = {
           {type:"link",id:"cl-n1",content:"전체 과정",style:{color:"#6B6B6B",fontSize:"14px",fontWeight:"500"}},
           {type:"link",id:"cl-n2",content:"교육일정",style:{color:"#6B6B6B",fontSize:"14px",fontWeight:"500"}},
           {type:"link",id:"cl-n3",content:"FAQ",style:{color:"#6B6B6B",fontSize:"14px",fontWeight:"500"}},
-          {type:"button",id:"cl-nb",content:"수강 신청",style:{padding:"8px 20px",background:"#E8573A",color:"#fff",border:"none",borderRadius:"6px",fontSize:"13px",fontWeight:"600",cursor:"pointer"}},
+          {type:"button",id:"cl-nb",content:"수강 신청",style:{padding:"8px 20px",background:"#C4452C",color:"#fff",border:"none",borderRadius:"6px",fontSize:"13px",fontWeight:"600",cursor:"pointer"}},
         ]},
       ]},
       {type:"section",id:"cl-hero",style:{padding:"72px 32px 56px",textAlign:"center",background:"linear-gradient(165deg,#0F2440 0%,#1B3A5C 40%,#2E5F8A 100%)",color:"#fff",position:"relative",overflow:"hidden"},children:[
@@ -282,7 +323,7 @@ const TMPLS = {
           {type:"text",id:"cl-title",tag:"h1",content:"AI 활용 기록관리\n실무과정",style:{fontSize:"44px",fontWeight:"800",lineHeight:"1.3",marginBottom:"16px",letterSpacing:"-1px",whiteSpace:"pre-line"}},
           {type:"text",id:"cl-sub",tag:"p",content:"ChatGPT·Claude 등 최신 AI 기술로 기록관리 업무를 혁신하세요.\n5일간 실습 중심의 집중 교육으로 현장 적용 역량을 키웁니다.",style:{fontSize:"17px",opacity:"0.85",lineHeight:"1.7",maxWidth:"600px",margin:"0 auto",whiteSpace:"pre-line"}},
           {type:"div",id:"cl-btns",style:{marginTop:"32px",display:"flex",gap:"12px",justifyContent:"center"},children:[
-            {type:"button",id:"cl-btn1",content:"수강 신청하기",style:{padding:"15px 36px",background:"#E8573A",color:"#fff",border:"none",borderRadius:"10px",fontSize:"16px",fontWeight:"700",cursor:"pointer"}},
+            {type:"button",id:"cl-btn1",content:"수강 신청하기",style:{padding:"15px 36px",background:"#C4452C",color:"#fff",border:"none",borderRadius:"10px",fontSize:"16px",fontWeight:"700",cursor:"pointer"}},
             {type:"button",id:"cl-btn2",content:"커리큘럼 보기 ↓",style:{padding:"15px 36px",background:"rgba(255,255,255,0.15)",color:"#fff",border:"1px solid rgba(255,255,255,0.3)",borderRadius:"10px",fontSize:"16px",fontWeight:"600",cursor:"pointer"}},
           ]},
         ]},
@@ -301,7 +342,7 @@ const TMPLS = {
         {type:"div",id:"cl-i3",style:{padding:"22px 20px",background:"#fff",textAlign:"center",borderRight:"1px solid #EEEAE5"},children:[
           {type:"text",id:"cl-i3i",content:"👥",style:{fontSize:"24px"}},
           {type:"text",id:"cl-i3l",content:"모집정원",style:{fontSize:"11px",color:"#9A9A9A",marginTop:"6px",display:"block"}},
-          {type:"text",id:"cl-i3v",content:"30명 (선착순)",style:{fontSize:"15px",fontWeight:"700",color:"#E8573A",marginTop:"4px",display:"block"}},
+          {type:"text",id:"cl-i3v",content:"30명 (선착순)",style:{fontSize:"15px",fontWeight:"700",color:"#C4452C",marginTop:"4px",display:"block"}},
         ]},
         {type:"div",id:"cl-i4",style:{padding:"22px 20px",background:"#fff",textAlign:"center"},children:[
           {type:"text",id:"cl-i4i",content:"📍",style:{fontSize:"24px"}},
@@ -313,7 +354,7 @@ const TMPLS = {
         {type:"text",id:"cl-why-t",tag:"h2",content:"왜 이 과정을 수강해야 할까요?",style:{fontSize:"28px",fontWeight:"800",textAlign:"center",marginBottom:"12px",color:"#1B3A5C"}},
         {type:"text",id:"cl-why-s",tag:"p",content:"기록관리 현장에서 즉시 활용 가능한 AI 실무 역량을 갖출 수 있습니다.",style:{fontSize:"16px",color:"#6B6B6B",textAlign:"center",marginBottom:"40px"}},
         {type:"div",id:"cl-why-grid",style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:"24px"},children:[
-          {type:"card",id:"cl-w1",style:{padding:"28px",background:"#fff",borderRadius:"14px",boxShadow:"0 2px 12px rgba(0,0,0,0.06)",borderTop:"3px solid #E8573A"},children:[
+          {type:"card",id:"cl-w1",style:{padding:"28px",background:"#fff",borderRadius:"14px",boxShadow:"0 2px 12px rgba(0,0,0,0.06)",borderTop:"3px solid #C4452C"},children:[
             {type:"text",id:"cl-w1i",content:"🧠",style:{fontSize:"36px"}},
             {type:"text",id:"cl-w1t",tag:"h3",content:"실습 중심 교육",style:{fontSize:"18px",fontWeight:"700",margin:"14px 0 8px"}},
             {type:"text",id:"cl-w1d",tag:"p",content:"이론 30% + 실습 70%로 구성하여 현장에서 바로 활용할 수 있는 실무 역량을 갖춥니다.",style:{fontSize:"14px",color:"#6B6B6B",lineHeight:"1.6"}},
@@ -363,7 +404,7 @@ const TMPLS = {
             ]},
           ]},
           {type:"card",id:"cl-d5",style:{padding:"22px 28px",background:"#fff",borderRadius:"12px",display:"flex",gap:"20px",alignItems:"flex-start",boxShadow:"0 2px 8px rgba(0,0,0,0.05)"},children:[
-            {type:"div",id:"cl-d5n",style:{width:"48px",height:"48px",background:"linear-gradient(135deg,#E8573A,#FF7A5C)",borderRadius:"12px",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:"800",fontSize:"18px",flexShrink:"0"},content:"5"},
+            {type:"div",id:"cl-d5n",style:{width:"48px",height:"48px",background:"linear-gradient(135deg,#C4452C,#FF7A5C)",borderRadius:"12px",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:"800",fontSize:"18px",flexShrink:"0"},content:"5"},
             {type:"div",id:"cl-d5c",children:[
               {type:"text",id:"cl-d5t",tag:"h4",content:"종합 프로젝트 및 평가",style:{fontSize:"16px",fontWeight:"700",marginBottom:"4px"}},
               {type:"text",id:"cl-d5d",tag:"p",content:"실제 기록물 데이터 기반 종합 프로젝트, 발표 및 피드백, 수료평가",style:{fontSize:"13px",color:"#6B6B6B",lineHeight:"1.5"}},
@@ -395,7 +436,7 @@ const TMPLS = {
       {type:"section",id:"cl-cta",style:{padding:"56px 32px",background:"linear-gradient(135deg,#1B3A5C,#2E5F8A)",textAlign:"center",color:"#fff"},children:[
         {type:"text",id:"cl-cta-t",tag:"h2",content:"지금 바로 신청하세요",style:{fontSize:"28px",fontWeight:"800",marginBottom:"8px"}},
         {type:"text",id:"cl-cta-s",tag:"p",content:"선착순 30명 | 잔여석이 얼마 남지 않았습니다",style:{fontSize:"16px",opacity:"0.8",marginBottom:"28px"}},
-        {type:"button",id:"cl-cta-btn",content:"수강 신청하기 →",style:{padding:"16px 44px",background:"#E8573A",color:"#fff",border:"none",borderRadius:"10px",fontSize:"18px",fontWeight:"700",cursor:"pointer"}},
+        {type:"button",id:"cl-cta-btn",content:"수강 신청하기 →",style:{padding:"16px 44px",background:"#C4452C",color:"#fff",border:"none",borderRadius:"10px",fontSize:"18px",fontWeight:"700",cursor:"pointer"}},
       ]},
       {type:"footer",id:"cl-ft",style:{padding:"28px 32px",background:"#0F2440",color:"#fff",textAlign:"center"},children:[
         {type:"text",id:"cl-ft1",content:"국가기록원 기록관리교육센터",style:{fontWeight:"600",fontSize:"14px",marginBottom:"6px"}},
@@ -417,7 +458,7 @@ const TMPLS = {
           ]},
           {type:"badge",id:"ig-badge",content:"2026 상반기 · 신규과정",style:{display:"inline-block",padding:"8px 24px",background:"rgba(232,87,58,0.9)",borderRadius:"24px",fontSize:"14px",fontWeight:"600",marginBottom:"24px",letterSpacing:"0.5px"}},
           {type:"text",id:"ig-title",tag:"h1",content:"AI 활용 기록관리\n실무과정",style:{fontSize:"56px",fontWeight:"800",lineHeight:"1.25",letterSpacing:"-2px",whiteSpace:"pre-line",marginBottom:"20px"}},
-          {type:"div",id:"ig-line",style:{width:"60px",height:"4px",background:"#E8573A",margin:"0 auto 24px",borderRadius:"2px"},content:""},
+          {type:"div",id:"ig-line",style:{width:"60px",height:"4px",background:"#C4452C",margin:"0 auto 24px",borderRadius:"2px"},content:""},
           {type:"text",id:"ig-sub",tag:"p",content:"ChatGPT · Claude · Gemini 등 최신 AI 기술을 활용하여\n기록관리 업무를 혁신하는 5일 집중 실무과정",style:{fontSize:"20px",opacity:"0.75",lineHeight:"1.7",whiteSpace:"pre-line"}},
           {type:"div",id:"ig-meta",style:{marginTop:"40px",display:"flex",gap:"32px",justifyContent:"center",opacity:"0.6",fontSize:"14px"},children:[
             {type:"text",id:"ig-m1",content:"📅 2026.03.15 ~ 03.19"},
@@ -430,7 +471,7 @@ const TMPLS = {
       {type:"section",id:"ig-s2",style:{minHeight:"100vh",padding:"80px 48px",display:"flex",flexDirection:"column",justifyContent:"center",background:"#FAFAF8",color:"#1A1A1A"},children:[
         {type:"div",id:"ig-s2-inner",style:{maxWidth:"1000px",margin:"0 auto",width:"100%"},children:[
           {type:"div",id:"ig-s2-head",style:{marginBottom:"48px"},children:[
-            {type:"text",id:"ig-s2-num",content:"01",style:{fontSize:"48px",fontWeight:"800",color:"#E8573A",opacity:"0.3",lineHeight:"1"}},
+            {type:"text",id:"ig-s2-num",content:"01",style:{fontSize:"48px",fontWeight:"800",color:"#C4452C",opacity:"0.3",lineHeight:"1"}},
             {type:"text",id:"ig-s2-t",tag:"h2",content:"과정 개요",style:{fontSize:"36px",fontWeight:"800",color:"#1B3A5C",marginTop:"-8px"}},
           ]},
           {type:"div",id:"ig-s2-grid",style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"40px"},children:[
@@ -452,7 +493,7 @@ const TMPLS = {
               {type:"card",id:"ig-s2-c3",style:{padding:"22px",background:"#fff",borderRadius:"14px",boxShadow:"0 4px 16px rgba(0,0,0,0.06)",textAlign:"center"},children:[
                 {type:"text",id:"ig-s2-c3i",content:"🎯",style:{fontSize:"28px"}},
                 {type:"text",id:"ig-s2-c3l",content:"교육방식",style:{fontSize:"12px",color:"#9A9A9A",display:"block",marginTop:"8px"}},
-                {type:"text",id:"ig-s2-c3v",content:"실습 70%",style:{fontSize:"16px",fontWeight:"700",color:"#E8573A",display:"block",marginTop:"4px"}},
+                {type:"text",id:"ig-s2-c3v",content:"실습 70%",style:{fontSize:"16px",fontWeight:"700",color:"#C4452C",display:"block",marginTop:"4px"}},
               ]},
               {type:"card",id:"ig-s2-c4",style:{padding:"22px",background:"#fff",borderRadius:"14px",boxShadow:"0 4px 16px rgba(0,0,0,0.06)",textAlign:"center"},children:[
                 {type:"text",id:"ig-s2-c4i",content:"🏆",style:{fontSize:"28px"}},
@@ -467,12 +508,12 @@ const TMPLS = {
       {type:"section",id:"ig-s3",style:{minHeight:"100vh",padding:"80px 48px",display:"flex",flexDirection:"column",justifyContent:"center",background:"#1B3A5C"},children:[
         {type:"div",id:"ig-s3-inner",style:{maxWidth:"1000px",margin:"0 auto",width:"100%"},children:[
           {type:"div",id:"ig-s3-head",style:{marginBottom:"48px"},children:[
-            {type:"text",id:"ig-s3-num",content:"02",style:{fontSize:"48px",fontWeight:"800",color:"#E8573A",opacity:"0.4",lineHeight:"1"}},
+            {type:"text",id:"ig-s3-num",content:"02",style:{fontSize:"48px",fontWeight:"800",color:"#C4452C",opacity:"0.4",lineHeight:"1"}},
             {type:"text",id:"ig-s3-t",tag:"h2",content:"교육 목표",style:{fontSize:"36px",fontWeight:"800",color:"#fff",marginTop:"-8px"}},
           ]},
           {type:"div",id:"ig-s3-goals",style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:"24px"},children:[
             {type:"card",id:"ig-g1",style:{padding:"36px 28px",background:"rgba(255,255,255,0.06)",borderRadius:"16px",border:"1px solid rgba(255,255,255,0.1)",backdropFilter:"blur(8px)"},children:[
-              {type:"div",id:"ig-g1-num",style:{width:"44px",height:"44px",background:"linear-gradient(135deg,#E8573A,#FF7A5C)",borderRadius:"12px",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:"800",fontSize:"18px",marginBottom:"20px"},content:"1"},
+              {type:"div",id:"ig-g1-num",style:{width:"44px",height:"44px",background:"linear-gradient(135deg,#C4452C,#FF7A5C)",borderRadius:"12px",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:"800",fontSize:"18px",marginBottom:"20px"},content:"1"},
               {type:"text",id:"ig-g1-t",tag:"h3",content:"AI 기본 역량 확보",style:{fontSize:"20px",fontWeight:"700",marginBottom:"12px"}},
               {type:"text",id:"ig-g1-d",tag:"p",content:"LLM의 작동 원리를 이해하고, 프롬프트 엔지니어링을 통해 원하는 결과를 도출하는 능력을 갖춥니다.",style:{fontSize:"14px",lineHeight:"1.7",opacity:"0.75"}},
             ]},
@@ -493,7 +534,7 @@ const TMPLS = {
       {type:"section",id:"ig-s4",style:{minHeight:"100vh",padding:"80px 48px",display:"flex",flexDirection:"column",justifyContent:"center",background:"#FAFAF8",color:"#1A1A1A"},children:[
         {type:"div",id:"ig-s4-inner",style:{maxWidth:"1000px",margin:"0 auto",width:"100%"},children:[
           {type:"div",id:"ig-s4-head",style:{marginBottom:"40px"},children:[
-            {type:"text",id:"ig-s4-num",content:"03",style:{fontSize:"48px",fontWeight:"800",color:"#E8573A",opacity:"0.3",lineHeight:"1"}},
+            {type:"text",id:"ig-s4-num",content:"03",style:{fontSize:"48px",fontWeight:"800",color:"#C4452C",opacity:"0.3",lineHeight:"1"}},
             {type:"text",id:"ig-s4-t",tag:"h2",content:"일자별 커리큘럼",style:{fontSize:"36px",fontWeight:"800",color:"#1B3A5C",marginTop:"-8px"}},
           ]},
           {type:"div",id:"ig-days",style:{display:"flex",flexDirection:"column",gap:"14px"},children:[
@@ -529,12 +570,12 @@ const TMPLS = {
               {type:"text",id:"ig-dy4-t",tag:"h4",content:"AI 검색 시스템 구축",style:{fontSize:"16px",fontWeight:"700",color:"#1B3A5C"}},
               {type:"text",id:"ig-dy4-c",tag:"p",content:"시맨틱 검색 엔진 · RAG 기록관리 적용 · 자연어 검색 인터페이스 · 검색 품질 평가",style:{fontSize:"13px",color:"#6B6B6B",lineHeight:"1.5"}},
             ]},
-            {type:"card",id:"ig-dy5",style:{padding:"24px 28px",background:"#fff",borderRadius:"14px",boxShadow:"0 2px 12px rgba(0,0,0,0.05)",display:"grid",gridTemplateColumns:"100px 200px 1fr",gap:"20px",alignItems:"center",border:"2px solid #E8573A"},children:[
-              {type:"div",id:"ig-dy5-d",style:{background:"linear-gradient(135deg,#E8573A,#FF7A5C)",borderRadius:"10px",padding:"12px",textAlign:"center",color:"#fff"},children:[
+            {type:"card",id:"ig-dy5",style:{padding:"24px 28px",background:"#fff",borderRadius:"14px",boxShadow:"0 2px 12px rgba(0,0,0,0.05)",display:"grid",gridTemplateColumns:"100px 200px 1fr",gap:"20px",alignItems:"center",border:"2px solid #C4452C"},children:[
+              {type:"div",id:"ig-dy5-d",style:{background:"linear-gradient(135deg,#C4452C,#FF7A5C)",borderRadius:"10px",padding:"12px",textAlign:"center",color:"#fff"},children:[
                 {type:"text",id:"ig-dy5-dn",content:"DAY 5",style:{fontSize:"14px",fontWeight:"800"}},
                 {type:"text",id:"ig-dy5-dd",content:"3/19 (금)",style:{fontSize:"11px",opacity:"0.7",marginTop:"2px",display:"block"}},
               ]},
-              {type:"text",id:"ig-dy5-t",tag:"h4",content:"종합 프로젝트 & 평가",style:{fontSize:"16px",fontWeight:"700",color:"#E8573A"}},
+              {type:"text",id:"ig-dy5-t",tag:"h4",content:"종합 프로젝트 & 평가",style:{fontSize:"16px",fontWeight:"700",color:"#C4452C"}},
               {type:"text",id:"ig-dy5-c",tag:"p",content:"실제 데이터 기반 종합 프로젝트 · 팀별 발표 · 상호 피드백 · 수료 평가 · 수료식",style:{fontSize:"13px",color:"#6B6B6B",lineHeight:"1.5"}},
             ]},
           ]},
@@ -544,7 +585,7 @@ const TMPLS = {
       {type:"section",id:"ig-s5",style:{minHeight:"100vh",padding:"80px 48px",display:"flex",flexDirection:"column",justifyContent:"center",background:"#1B3A5C"},children:[
         {type:"div",id:"ig-s5-inner",style:{maxWidth:"1000px",margin:"0 auto",width:"100%"},children:[
           {type:"div",id:"ig-s5-head",style:{marginBottom:"48px"},children:[
-            {type:"text",id:"ig-s5-num",content:"04",style:{fontSize:"48px",fontWeight:"800",color:"#E8573A",opacity:"0.4",lineHeight:"1"}},
+            {type:"text",id:"ig-s5-num",content:"04",style:{fontSize:"48px",fontWeight:"800",color:"#C4452C",opacity:"0.4",lineHeight:"1"}},
             {type:"text",id:"ig-s5-t",tag:"h2",content:"교육 준비사항 & 평가",style:{fontSize:"36px",fontWeight:"800",color:"#fff",marginTop:"-8px"}},
           ]},
           {type:"div",id:"ig-s5-grid",style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"28px"},children:[
@@ -568,7 +609,7 @@ const TMPLS = {
               ]},
               {type:"div",id:"ig-ev3",style:{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"12px 0",borderBottom:"1px solid rgba(255,255,255,0.1)"},children:[
                 {type:"text",id:"ig-ev3l",content:"종합 프로젝트",style:{fontSize:"14px",opacity:"0.85"}},
-                {type:"text",id:"ig-ev3v",content:"40%",style:{fontSize:"18px",fontWeight:"700",color:"#E8573A"}},
+                {type:"text",id:"ig-ev3v",content:"40%",style:{fontSize:"18px",fontWeight:"700",color:"#C4452C"}},
               ]},
               {type:"div",id:"ig-ev-note",style:{marginTop:"16px",padding:"14px",background:"rgba(232,87,58,0.12)",borderRadius:"10px"},children:[
                 {type:"text",id:"ig-ev-note-t",content:"수료 기준: 총점 60점 이상 + 출석 80% 이상",style:{fontSize:"13px",fontWeight:"600",color:"#FF7A5C"}},
@@ -581,11 +622,11 @@ const TMPLS = {
       {type:"section",id:"ig-s6",style:{minHeight:"100vh",padding:"80px 48px",display:"flex",flexDirection:"column",justifyContent:"center",alignItems:"center",background:"linear-gradient(165deg,#0F2440,#1B3A5C 60%,#2E5F8A 100%)",textAlign:"center"},children:[
         {type:"div",id:"ig-s6-inner",style:{maxWidth:"700px"},children:[
           {type:"div",id:"ig-s6-head",style:{marginBottom:"48px"},children:[
-            {type:"text",id:"ig-s6-num",content:"05",style:{fontSize:"48px",fontWeight:"800",color:"#E8573A",opacity:"0.4",lineHeight:"1"}},
+            {type:"text",id:"ig-s6-num",content:"05",style:{fontSize:"48px",fontWeight:"800",color:"#C4452C",opacity:"0.4",lineHeight:"1"}},
             {type:"text",id:"ig-s6-t",tag:"h2",content:"강사 소개",style:{fontSize:"36px",fontWeight:"800",marginTop:"-8px"}},
           ]},
           {type:"div",id:"ig-prof",style:{display:"flex",flexDirection:"column",alignItems:"center",gap:"20px",marginBottom:"48px"},children:[
-            {type:"div",id:"ig-avatar",style:{width:"100px",height:"100px",background:"linear-gradient(135deg,#E8573A,#FF7A5C)",borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"44px"},content:"👨‍🏫"},
+            {type:"div",id:"ig-avatar",style:{width:"100px",height:"100px",background:"linear-gradient(135deg,#C4452C,#FF7A5C)",borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"44px"},content:"👨‍🏫"},
             {type:"text",id:"ig-pname",tag:"h3",content:"홍길동 강사",style:{fontSize:"24px",fontWeight:"700"}},
             {type:"text",id:"ig-ptitle",content:"국가기록원 기록관리교육센터 · AI 기록관리 전문강사",style:{fontSize:"14px",opacity:"0.7"}},
             {type:"div",id:"ig-pcareer",style:{display:"flex",flexDirection:"column",gap:"6px",marginTop:"8px"},children:[
@@ -645,7 +686,7 @@ const TMPLS = {
             {type:"text",id:"td-2a",content:"기록관\n종사자",style:{padding:"14px 8px",color:"#6B6B6B",whiteSpace:"pre-line"}},
             {type:"text",id:"td-3a",content:"집합",style:{padding:"14px 8px",color:"#6B6B6B"}},
             {type:"text",id:"td-4a",content:"1기",style:{padding:"14px 8px",fontWeight:"600"}},
-            {type:"text",id:"td-5a",content:"3.26.(목) 13:00~17:00",style:{padding:"14px 8px",color:"#E8573A",fontWeight:"600"}},
+            {type:"text",id:"td-5a",content:"3.26.(목) 13:00~17:00",style:{padding:"14px 8px",color:"#C4452C",fontWeight:"600"}},
             {type:"text",id:"td-6a",content:"30명",style:{padding:"14px 8px"}},
             {type:"text",id:"td-7a",content:"국가기록원\n성남분원",style:{padding:"14px 8px",color:"#6B6B6B",whiteSpace:"pre-line"}},
           ]},
@@ -654,7 +695,7 @@ const TMPLS = {
             {type:"text",id:"td-2b",content:"",style:{padding:"14px 8px"}},
             {type:"text",id:"td-3b",content:"",style:{padding:"14px 8px"}},
             {type:"text",id:"td-4b",content:"2기",style:{padding:"14px 8px",fontWeight:"600"}},
-            {type:"text",id:"td-5b",content:"10.14.(수) 13:00~17:00",style:{padding:"14px 8px",color:"#E8573A",fontWeight:"600"}},
+            {type:"text",id:"td-5b",content:"10.14.(수) 13:00~17:00",style:{padding:"14px 8px",color:"#C4452C",fontWeight:"600"}},
             {type:"text",id:"td-6b",content:"30명",style:{padding:"14px 8px"}},
             {type:"text",id:"td-7b",content:"",style:{padding:"14px 8px"}},
           ]},
@@ -663,15 +704,15 @@ const TMPLS = {
       ]},
       // Ⅱ. 귀하의 강의 일정 (강사별 맞춤)
       {type:"section",id:"lb-your-slot",style:{maxWidth:"900px",margin:"0 auto",padding:"0 32px 40px"},children:[
-        {type:"div",id:"lb-slot-head",style:{display:"flex",alignItems:"center",gap:"12px",marginBottom:"24px",paddingBottom:"12px",borderBottom:"2px solid #E8573A"},children:[
-          {type:"div",id:"lb-slot-num",style:{width:"32px",height:"32px",background:"#E8573A",borderRadius:"6px",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:"800",fontSize:"14px"},content:"★"},
-          {type:"text",id:"lb-slot-t",tag:"h2",content:"귀하의 강의 일정",style:{fontSize:"22px",fontWeight:"800",color:"#E8573A"}},
+        {type:"div",id:"lb-slot-head",style:{display:"flex",alignItems:"center",gap:"12px",marginBottom:"24px",paddingBottom:"12px",borderBottom:"2px solid #C4452C"},children:[
+          {type:"div",id:"lb-slot-num",style:{width:"32px",height:"32px",background:"#C4452C",borderRadius:"6px",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:"800",fontSize:"14px"},content:"★"},
+          {type:"text",id:"lb-slot-t",tag:"h2",content:"귀하의 강의 일정",style:{fontSize:"22px",fontWeight:"800",color:"#C4452C"}},
         ]},
-        {type:"card",id:"lb-slot-card",style:{padding:"28px",background:"linear-gradient(135deg,#FFF8F6,#fff)",borderRadius:"14px",boxShadow:"0 4px 20px rgba(232,87,58,0.12)",border:"2px solid #E8573A"},children:[
+        {type:"card",id:"lb-slot-card",style:{padding:"28px",background:"linear-gradient(135deg,#FFF8F6,#fff)",borderRadius:"14px",boxShadow:"0 4px 20px rgba(232,87,58,0.12)",border:"2px solid #C4452C"},children:[
           {type:"div",id:"lb-slot-grid",style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"20px",marginBottom:"20px"},children:[
             {type:"div",id:"lb-slot-time",children:[
               {type:"text",id:"lb-slot-tl",content:"강의 시간",style:{fontSize:"11px",color:"#9A9A9A",display:"block",marginBottom:"4px",fontWeight:"600"}},
-              {type:"text",id:"lb-slot-tv",content:"1기: 3.26.(목) 13:00~14:30\n2기: 10.14.(수) 13:00~14:30",style:{fontSize:"16px",fontWeight:"700",color:"#E8573A",whiteSpace:"pre-line",lineHeight:"1.6"}},
+              {type:"text",id:"lb-slot-tv",content:"1기: 3.26.(목) 13:00~14:30\n2기: 10.14.(수) 13:00~14:30",style:{fontSize:"16px",fontWeight:"700",color:"#C4452C",whiteSpace:"pre-line",lineHeight:"1.6"}},
             ]},
             {type:"div",id:"lb-slot-subj",children:[
               {type:"text",id:"lb-slot-sl",content:"담당 과목",style:{fontSize:"11px",color:"#9A9A9A",display:"block",marginBottom:"4px",fontWeight:"600"}},
@@ -756,33 +797,33 @@ const TMPLS = {
             ]},
             {type:"badge",id:"lb-c3-h",content:"2h",style:{display:"inline-block",padding:"4px 12px",background:"#EEF2FF",color:"#1B3A5C",borderRadius:"8px",fontSize:"12px",fontWeight:"700"}},
           ]},
-          {type:"card",id:"lb-c4",style:{padding:"18px 22px",background:"#fff",borderRadius:"10px",boxShadow:"0 2px 8px rgba(0,0,0,0.05)",display:"grid",gridTemplateColumns:"1fr auto",gap:"16px",alignItems:"center",borderLeft:"3px solid #E8573A"},children:[
+          {type:"card",id:"lb-c4",style:{padding:"18px 22px",background:"#fff",borderRadius:"10px",boxShadow:"0 2px 8px rgba(0,0,0,0.05)",display:"grid",gridTemplateColumns:"1fr auto",gap:"16px",alignItems:"center",borderLeft:"3px solid #C4452C"},children:[
             {type:"div",id:"lb-c4-info",children:[
-              {type:"text",id:"lb-c4-t",tag:"h4",content:"인공지능 도구 실습",style:{fontSize:"15px",fontWeight:"700",marginBottom:"4px",color:"#E8573A"}},
+              {type:"text",id:"lb-c4-t",tag:"h4",content:"인공지능 도구 실습",style:{fontSize:"15px",fontWeight:"700",marginBottom:"4px",color:"#C4452C"}},
               {type:"text",id:"lb-c4-d",content:"이미지·영상 생성형 인공지능 서비스를 활용한 콘텐츠 제작 실습",style:{fontSize:"12px",color:"#6B6B6B"}},
             ]},
-            {type:"badge",id:"lb-c4-h",content:"1.5h 실습",style:{display:"inline-block",padding:"4px 12px",background:"#FFF3E0",color:"#E8573A",borderRadius:"8px",fontSize:"12px",fontWeight:"700"}},
+            {type:"badge",id:"lb-c4-h",content:"1.5h 실습",style:{display:"inline-block",padding:"4px 12px",background:"#FFF3E0",color:"#C4452C",borderRadius:"8px",fontSize:"12px",fontWeight:"700"}},
           ]},
-          {type:"card",id:"lb-c5",style:{padding:"18px 22px",background:"#fff",borderRadius:"10px",boxShadow:"0 2px 8px rgba(0,0,0,0.05)",display:"grid",gridTemplateColumns:"1fr auto",gap:"16px",alignItems:"center",borderLeft:"3px solid #E8573A"},children:[
+          {type:"card",id:"lb-c5",style:{padding:"18px 22px",background:"#fff",borderRadius:"10px",boxShadow:"0 2px 8px rgba(0,0,0,0.05)",display:"grid",gridTemplateColumns:"1fr auto",gap:"16px",alignItems:"center",borderLeft:"3px solid #C4452C"},children:[
             {type:"div",id:"lb-c5-info",children:[
-              {type:"text",id:"lb-c5-t",tag:"h4",content:"인공지능 에이전트 서비스 실습",style:{fontSize:"15px",fontWeight:"700",marginBottom:"4px",color:"#E8573A"}},
+              {type:"text",id:"lb-c5-t",tag:"h4",content:"인공지능 에이전트 서비스 실습",style:{fontSize:"15px",fontWeight:"700",marginBottom:"4px",color:"#C4452C"}},
               {type:"text",id:"lb-c5-d",content:"인공지능 에이전트를 활용한 업무 자동화 서비스 제작 실습",style:{fontSize:"12px",color:"#6B6B6B"}},
             ]},
-            {type:"badge",id:"lb-c5-h",content:"1.5h 실습",style:{display:"inline-block",padding:"4px 12px",background:"#FFF3E0",color:"#E8573A",borderRadius:"8px",fontSize:"12px",fontWeight:"700"}},
+            {type:"badge",id:"lb-c5-h",content:"1.5h 실습",style:{display:"inline-block",padding:"4px 12px",background:"#FFF3E0",color:"#C4452C",borderRadius:"8px",fontSize:"12px",fontWeight:"700"}},
           ]},
-          {type:"card",id:"lb-c6",style:{padding:"18px 22px",background:"#fff",borderRadius:"10px",boxShadow:"0 2px 8px rgba(0,0,0,0.05)",display:"grid",gridTemplateColumns:"1fr auto",gap:"16px",alignItems:"center",borderLeft:"3px solid #E8573A"},children:[
+          {type:"card",id:"lb-c6",style:{padding:"18px 22px",background:"#fff",borderRadius:"10px",boxShadow:"0 2px 8px rgba(0,0,0,0.05)",display:"grid",gridTemplateColumns:"1fr auto",gap:"16px",alignItems:"center",borderLeft:"3px solid #C4452C"},children:[
             {type:"div",id:"lb-c6-info",children:[
-              {type:"text",id:"lb-c6-t",tag:"h4",content:"인공지능을 활용한 홈페이지 제작",style:{fontSize:"15px",fontWeight:"700",marginBottom:"4px",color:"#E8573A"}},
+              {type:"text",id:"lb-c6-t",tag:"h4",content:"인공지능을 활용한 홈페이지 제작",style:{fontSize:"15px",fontWeight:"700",marginBottom:"4px",color:"#C4452C"}},
               {type:"text",id:"lb-c6-d",content:"인공지능 서비스 도구를 활용한 개인/기관 홍보 랜딩 페이지 제작",style:{fontSize:"12px",color:"#6B6B6B"}},
             ]},
-            {type:"badge",id:"lb-c6-h",content:"1.5h 실습",style:{display:"inline-block",padding:"4px 12px",background:"#FFF3E0",color:"#E8573A",borderRadius:"8px",fontSize:"12px",fontWeight:"700"}},
+            {type:"badge",id:"lb-c6-h",content:"1.5h 실습",style:{display:"inline-block",padding:"4px 12px",background:"#FFF3E0",color:"#C4452C",borderRadius:"8px",fontSize:"12px",fontWeight:"700"}},
           ]},
-          {type:"card",id:"lb-c7",style:{padding:"18px 22px",background:"#fff",borderRadius:"10px",boxShadow:"0 2px 8px rgba(0,0,0,0.05)",display:"grid",gridTemplateColumns:"1fr auto",gap:"16px",alignItems:"center",borderLeft:"3px solid #E8573A"},children:[
+          {type:"card",id:"lb-c7",style:{padding:"18px 22px",background:"#fff",borderRadius:"10px",boxShadow:"0 2px 8px rgba(0,0,0,0.05)",display:"grid",gridTemplateColumns:"1fr auto",gap:"16px",alignItems:"center",borderLeft:"3px solid #C4452C"},children:[
             {type:"div",id:"lb-c7-info",children:[
-              {type:"text",id:"lb-c7-t",tag:"h4",content:"인공지능 도구를 활용한 미니 프로젝트",style:{fontSize:"15px",fontWeight:"700",marginBottom:"4px",color:"#E8573A"}},
+              {type:"text",id:"lb-c7-t",tag:"h4",content:"인공지능 도구를 활용한 미니 프로젝트",style:{fontSize:"15px",fontWeight:"700",marginBottom:"4px",color:"#C4452C"}},
               {type:"text",id:"lb-c7-d",content:"인공지능 도구를 활용한 개인/기관 챗봇 제작 실습",style:{fontSize:"12px",color:"#6B6B6B"}},
             ]},
-            {type:"badge",id:"lb-c7-h",content:"2.5h 실습",style:{display:"inline-block",padding:"4px 12px",background:"#FFF3E0",color:"#E8573A",borderRadius:"8px",fontSize:"12px",fontWeight:"700"}},
+            {type:"badge",id:"lb-c7-h",content:"2.5h 실습",style:{display:"inline-block",padding:"4px 12px",background:"#FFF3E0",color:"#C4452C",borderRadius:"8px",fontSize:"12px",fontWeight:"700"}},
           ]},
         ]},
         {type:"div",id:"lb-total",style:{display:"flex",justifyContent:"flex-end",marginTop:"12px"},children:[
@@ -820,11 +861,11 @@ const TMPLS = {
           {type:"div",id:"lb-tt-r2",style:{display:"grid",gridTemplateColumns:"120px 1fr 1fr",fontSize:"12px",textAlign:"center",borderBottom:"1px solid #EEEAE5"},children:[
             {type:"text",id:"tt-t2",content:"13:00~14:30",style:{padding:"14px 8px",fontWeight:"600",background:"#F0EDE8"}},
             {type:"div",id:"tt-d2a",style:{padding:"14px 8px",borderRight:"1px solid #EEEAE5",background:"#FFF8F6"},children:[
-              {type:"text",id:"tt-d2a-t",content:"🔧 인공지능 도구 실습",style:{fontWeight:"600",color:"#E8573A",display:"block",marginBottom:"2px"}},
+              {type:"text",id:"tt-d2a-t",content:"🔧 인공지능 도구 실습",style:{fontWeight:"600",color:"#C4452C",display:"block",marginBottom:"2px"}},
               {type:"text",id:"tt-d2a-d",content:"콘텐츠 제작",style:{color:"#6B6B6B"}},
             ]},
             {type:"div",id:"tt-d2b",style:{padding:"14px 8px",background:"#FFF8F6"},children:[
-              {type:"text",id:"tt-d2b-t",content:"🔧 AI 홈페이지 제작",style:{fontWeight:"600",color:"#E8573A",display:"block",marginBottom:"2px"}},
+              {type:"text",id:"tt-d2b-t",content:"🔧 AI 홈페이지 제작",style:{fontWeight:"600",color:"#C4452C",display:"block",marginBottom:"2px"}},
               {type:"text",id:"tt-d2b-d",content:"랜딩페이지 제작",style:{color:"#6B6B6B"}},
             ]},
           ]},
@@ -832,10 +873,10 @@ const TMPLS = {
             {type:"text",id:"tt-t3",content:"14:30~17:00",style:{padding:"14px 8px",fontWeight:"600",background:"#F0EDE8"}},
             {type:"div",id:"tt-d3a",style:{padding:"14px 8px",borderRight:"1px solid #EEEAE5"},children:[
               {type:"text",id:"tt-d3a-t",content:"AI 에이전트 서비스 소개",style:{fontWeight:"600",display:"block",marginBottom:"4px"}},
-              {type:"text",id:"tt-d3a-d",content:"🔧 에이전트 서비스 실습\n(업무 자동화)",style:{color:"#E8573A",fontWeight:"600",whiteSpace:"pre-line"}},
+              {type:"text",id:"tt-d3a-d",content:"🔧 에이전트 서비스 실습\n(업무 자동화)",style:{color:"#C4452C",fontWeight:"600",whiteSpace:"pre-line"}},
             ]},
             {type:"div",id:"tt-d3b",style:{padding:"14px 8px",background:"#FFF8F6"},children:[
-              {type:"text",id:"tt-d3b-t",content:"🔧 미니 프로젝트",style:{fontWeight:"600",color:"#E8573A",display:"block",marginBottom:"2px"}},
+              {type:"text",id:"tt-d3b-t",content:"🔧 미니 프로젝트",style:{fontWeight:"600",color:"#C4452C",display:"block",marginBottom:"2px"}},
               {type:"text",id:"tt-d3b-d",content:"개인/기관 챗봇 제작",style:{color:"#6B6B6B"}},
             ]},
           ]},
@@ -875,7 +916,7 @@ const TMPLS = {
           {type:"div",id:"lb-fee-r1",style:{display:"grid",gridTemplateColumns:"80px 1fr 1fr",fontSize:"12px",textAlign:"center",borderBottom:"1px solid #EEEAE5",alignItems:"center"},children:[
             {type:"text",id:"fee-r1a",content:"일반(Ⅰ)",style:{padding:"12px 8px",fontWeight:"600",background:"#F0EDE8"}},
             {type:"text",id:"fee-r1b",content:"대학교수, 4급이상 공무원,\n공공기관 임원",style:{padding:"12px 8px",color:"#6B6B6B",whiteSpace:"pre-line",fontSize:"11px"}},
-            {type:"text",id:"fee-r1c",content:"최초 1h 30만원\n초과 1h당 15만원",style:{padding:"12px 8px",fontWeight:"600",color:"#E8573A",whiteSpace:"pre-line"}},
+            {type:"text",id:"fee-r1c",content:"최초 1h 30만원\n초과 1h당 15만원",style:{padding:"12px 8px",fontWeight:"600",color:"#C4452C",whiteSpace:"pre-line"}},
           ]},
           {type:"div",id:"lb-fee-r2",style:{display:"grid",gridTemplateColumns:"80px 1fr 1fr",fontSize:"12px",textAlign:"center",alignItems:"center"},children:[
             {type:"text",id:"fee-r2a",content:"일반(Ⅱ)",style:{padding:"12px 8px",fontWeight:"600",background:"#F0EDE8"}},
@@ -906,11 +947,14 @@ const RN = ({ node, onSel, selId, isVisual, onEdit, onMediaChange }) => {
   if (!node) return null;
   const tm = {page:"div","phone-frame":"div",section:"section",header:"header",nav:"nav",main:"main",aside:"aside",footer:"footer",card:"div",text:"div",button:"div",link:"div",badge:"span",div:"div",img:"div",video:"div",audio:"div",icon:"div",form:"div"};
   const Tag = node.tag || tm[node.type] || "div";
+  const isCanvasRoot = node.type === "page" || node.type === "phone-frame";
   const st = {...(node.style||{})};
+  // 캔버스 최상위(page·phone-frame)는 밝은 배경이므로 글자색이 없으면 어두운 잉크색으로 상속
+  if ((node.type === "page" || node.type === "phone-frame") && !st.color) st.color = "#1A1A1A";
   const isSel = selId && node.id === selId;
   if (isSel) { st.outline = "2px solid #58A6FF"; st.outlineOffset = "-2px"; }
   if (isVisual) { st.cursor = "pointer"; st.minHeight = st.minHeight || "8px"; st.position = st.position || "relative"; }
-  if (editing || popup) { st.outline = "2px solid #E8573A"; st.outlineOffset = "-2px"; }
+  if (editing || popup) { st.outline = "2px solid #C4452C"; st.outlineOffset = "-2px"; }
 
   const click = (e) => { e.preventDefault(); e.stopPropagation(); if (!editing && !popup) onSel?.(node); };
 
@@ -968,7 +1012,7 @@ const RN = ({ node, onSel, selId, isVisual, onEdit, onMediaChange }) => {
 
   const editableSpan = (text) => (
     <span ref={editRef} contentEditable suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKey}
-      style={{whiteSpace:"pre-line",outline:"none",display:"inline-block",minWidth:20,caretColor:"#E8573A"}}>{text}</span>
+      style={{whiteSpace:"pre-line",outline:"none",display:"inline-block",minWidth:20,caretColor:"#C4452C"}}>{text}</span>
   );
   const placeholder = (icon, label, sub) => (
     <>{isVisual ? <><span style={{fontSize:32,opacity:0.5}}>{icon}</span><span style={{fontSize:11,color:"#9A9A9A",fontWeight:600}}>{label}</span><span style={{fontSize:10,color:"#BCBCBC"}}>{sub}</span></> : <span style={{fontSize:32,opacity:0.4}}>{icon}</span>}</>
@@ -993,7 +1037,7 @@ const RN = ({ node, onSel, selId, isVisual, onEdit, onMediaChange }) => {
       <button onClick={()=>{setPopup("url");setTimeout(()=>urlRef.current?.focus(),50);}} style={{...popBtnBase,background:"#EEF2FF",color:"#1B3A5C"}}>
         <span style={{fontSize:16}}>🌐</span> URL / 링크 입력
       </button>
-      {fileAcceptMap[node.type] && <button onClick={()=>fileRef.current?.click()} style={{...popBtnBase,background:"#FFF8F6",color:"#E8573A"}}>
+      {fileAcceptMap[node.type] && <button onClick={()=>fileRef.current?.click()} style={{...popBtnBase,background:"#FFF8F6",color:"#C4452C"}}>
         <span style={{fontSize:16}}>📁</span> 파일에서 선택
       </button>}
       {(node.src||node.href) && <button onClick={()=>{
@@ -1010,9 +1054,9 @@ const RN = ({ node, onSel, selId, isVisual, onEdit, onMediaChange }) => {
         <span style={{marginLeft:"auto",cursor:"pointer",fontSize:14,opacity:0.5}} onClick={()=>setPopup("choose")}>←</span>
       </div>
       <input ref={urlRef} value={urlVal} onChange={e=>setUrlVal(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")submitUrl();if(e.key==="Escape")setPopup(null);}}
-        placeholder={typeLabels[node.type]?.ph||"URL 입력"} style={{width:"100%",padding:"10px 12px",border:"2px solid #E8573A",borderRadius:8,fontSize:12,outline:"none",marginBottom:8,fontFamily:"monospace"}}/>
+        placeholder={typeLabels[node.type]?.ph||"URL 입력"} style={{width:"100%",padding:"10px 12px",border:"2px solid #C4452C",borderRadius:8,fontSize:12,outline:"none",marginBottom:8,fontFamily:"monospace"}}/>
       <div style={{display:"flex",gap:6}}>
-        <button onClick={submitUrl} style={{flex:1,padding:"8px",background:"#E8573A",color:"#fff",border:"none",borderRadius:6,fontSize:12,fontWeight:700,cursor:"pointer"}}>✅ 적용</button>
+        <button onClick={submitUrl} style={{flex:1,padding:"8px",background:"#C4452C",color:"#fff",border:"none",borderRadius:6,fontSize:12,fontWeight:700,cursor:"pointer"}}>✅ 적용</button>
         <button onClick={()=>setPopup("choose")} style={{flex:1,padding:"8px",background:"#F0EDE8",color:"#6B6B6B",border:"none",borderRadius:6,fontSize:12,fontWeight:600,cursor:"pointer"}}>취소</button>
       </div>
     </>}
@@ -1067,11 +1111,11 @@ const RN = ({ node, onSel, selId, isVisual, onEdit, onMediaChange }) => {
   if (node.type === "link") {
     const linkSt = {...st, position:"relative"};
     if (isVisual) {
-      return <div style={linkSt} onClick={click} onDoubleClick={showMediaPopup}>
+      return <a href={node.href || "#"} style={linkSt} onClick={click} onDoubleClick={showMediaPopup}>
         <input ref={fileRef} type="file" style={{display:"none"}}/>
         <span style={{whiteSpace:"pre-line"}}>{node.content||"링크 텍스트"}{node.href ? <span style={{fontSize:9,opacity:0.5,marginLeft:4}}>↗</span> : <span style={{fontSize:9,opacity:0.3,marginLeft:4}}>(더블클릭: URL 설정)</span>}</span>
         {popoverEl}
-      </div>;
+      </a>;
     }
     return <a href={node.href||"#"} target={node.target||"_blank"} rel="noopener noreferrer" style={linkSt}>{node.content||"링크"}</a>;
   }
@@ -1092,13 +1136,13 @@ const RN = ({ node, onSel, selId, isVisual, onEdit, onMediaChange }) => {
 
   // --- Children ---
   if (node.children?.length) {
-    return <Tag style={st} onClick={click} onDoubleClick={dblClickText}>
+    return <Tag style={st} onClick={click} onDoubleClick={dblClickText} {...(isCanvasRoot ? {"data-canvas-page": "1"} : {})}>
       {node.content && (editing ? editableSpan(node.content) : <span style={{whiteSpace:"pre-line"}}>{node.content}</span>)}
       {node.children.map((c, i) => <RN key={c.id||i} node={c} onSel={onSel} selId={selId} isVisual={isVisual} onEdit={onEdit} onMediaChange={onMediaChange}/>)}
     </Tag>;
   }
-  if (editing && node.content) return <Tag style={st} onClick={click}>{editableSpan(node.content)}</Tag>;
-  return <Tag style={st} onClick={click} onDoubleClick={dblClickText}>{node.content||(isVisual?"​":"")}</Tag>;
+  if (editing && node.content) return <Tag style={st} onClick={click} {...(isCanvasRoot ? {"data-canvas-page": "1"} : {})}>{editableSpan(node.content)}</Tag>;
+  return <Tag style={st} onClick={click} onDoubleClick={dblClickText} {...(isCanvasRoot ? {"data-canvas-page": "1"} : {})}>{node.content||(isVisual?"​":"")}</Tag>;
 };
 
 // --- Tree ---
@@ -1238,7 +1282,7 @@ function App() {
 규칙:
 1. 반드시 유효한 JSON만 출력하세요. 설명, 마크다운, 코드블록 없이 JSON 객체만.
 2. 사용 가능한 type: page, phone-frame, header, section, card, text, button, nav, link, badge, div, footer, aside, main, img, video, audio, icon
-3. 디자인토큰: Primary=#1B3A5C, Accent=#E8573A, BG=#FAFAF8, Surface=#fff, Font=Pretendard
+3. 디자인토큰: Primary=#1B3A5C, Accent=#C4452C, BG=#FAFAF8, Surface=#fff, Font=Pretendard
 4. 각 노드 구조: {type, id, style:{}, content:"", children:[], src:"", href:"", target:""}
 5. PDF 문서가 제공된 경우: 문서의 실제 내용(제목, 본문, 표, 목록 등)을 그대로 반영하여 웹 페이지로 변환하세요
 6. 표(테이블)는 div+grid로 구현, 목록은 section 안에 card들로 구현
@@ -1253,7 +1297,7 @@ PDF 문서에서 강사 배정 정보를 분석하여, 특정 강사 한 명에�
 규칙:
 1. 반드시 유효한 JSON만 출력. 설명/마크다운/코드블록 없이 JSON 객체만.
 2. 사용 가능한 type: page, header, section, card, text, button, nav, link, badge, div, footer, img, icon
-3. 디자인토큰: Primary=#1B3A5C, Accent=#E8573A, BG=#FAFAF8
+3. 디자인토큰: Primary=#1B3A5C, Accent=#C4452C, BG=#FAFAF8
 4. 필수 섹션 구성:
    - 헤더: 기관명, 문서 제목
    - 히어로: 과정명, 교육 기수
@@ -1413,8 +1457,8 @@ PDF 문서에서 강사 배정 정보를 분석하여, 특정 강사 한 명에�
   };
 
   const T=dark
-    ?{bg:"#0D1117",sf:"#161B22",sa:"#1C2333",bd:"#30363D",tx:"#E6EDF3",mt:"#8B949E",ac:"#58A6FF",aa:"#E8573A",ed:"#0D1117"}
-    :{bg:"#F5F3EE",sf:"#FFFFFF",sa:"#FAFAF8",bd:"#E0DDD8",tx:"#1A1A1A",mt:"#6B6B6B",ac:"#1B3A5C",aa:"#E8573A",ed:"#FFFFFF"};
+    ?{bg:"#0D1117",sf:"#161B22",sa:"#1C2333",bd:"#30363D",tx:"#E6EDF3",mt:"#8B949E",ac:"#2F6DB5",aa:"#C4452C",ed:"#0D1117"}
+    :{bg:"#F5F3EE",sf:"#FFFFFF",sa:"#FAFAF8",bd:"#E0DDD8",tx:"#1A1A1A",mt:"#6B6B6B",ac:"#1B3A5C",aa:"#C4452C",ed:"#FFFFFF"};
 
   const tb=(k,l)=><button key={k} onClick={()=>setTab(k)} style={{padding:"7px 14px",background:tab===k?T.ac:"transparent",color:tab===k?"#fff":T.mt,border:"none",borderRadius:7,cursor:"pointer",fontSize:12,fontWeight:tab===k?700:500,whiteSpace:"nowrap"}}>{l}</button>;
 
@@ -1425,11 +1469,11 @@ PDF 문서에서 강사 배정 정보를 분석하여, 특정 강사 한 명에�
       {ntf&&<div style={{position:"fixed",top:14,right:14,zIndex:9999,padding:"10px 18px",borderRadius:9,background:ntf.t==="success"?"#2D8A56":ntf.t==="warning"?"#D4930D":"#58A6FF",color:"#fff",fontSize:12,fontWeight:600,boxShadow:"0 8px 24px rgba(0,0,0,0.3)"}}>{ntf.t==="success"?"✅":"⚠️"} {ntf.m}</div>}
 
       {/* Top Bar */}
-      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 16px",height:48,background:T.sf,borderBottom:`1px solid ${T.bd}`,flexShrink:0}}>
+      <div className="topbar" style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 16px",height:48,background:T.sf,borderBottom:`1px solid ${T.bd}`,flexShrink:0}}>
         <div style={{display:"flex",alignItems:"center",gap:10}}>
           <span style={{fontSize:18}}>🏛️</span>
           <span style={{fontWeight:800,fontSize:14}}>NAK Design Studio</span>
-          <span style={{fontSize:10,color:T.mt,background:T.sa,padding:"2px 7px",borderRadius:4}}>v2.0</span>
+          <span style={{fontSize:10,color:T.mt,background:T.sa,padding:"2px 7px",borderRadius:4}}>v2.1.0</span>
         </div>
         <div style={{display:"flex",gap:3,background:T.sa,padding:3,borderRadius:9}}>
           {tb("editor","📝 에디터")}{tb("visual","🎨 비주얼")}{tb("ai","🤖 AI")}{tb("code","💻 코드")}{tb("preview","👁️ 프리뷰")}
@@ -1482,7 +1526,7 @@ PDF 문서에서 강사 배정 정보를 분석하여, 특정 강사 한 명에�
               <input type="range" min="0.25" max="1" step="0.05" value={scale} onChange={e=>setScale(+e.target.value)} style={{width:70,accentColor:T.ac}}/>
             </div>
             <div style={{flex:1,overflow:"auto",padding:20,display:"flex",justifyContent:"center",alignItems:"flex-start",background:dark?"#1A1D23":"#E8E6E1"}}>
-              <div style={{transform:`scale(${scale})`,transformOrigin:"top center",boxShadow:"0 16px 64px rgba(0,0,0,0.2)",borderRadius:dj.type==="phone-frame"?40:8,overflow:"hidden",border:dj.type==="phone-frame"?"8px solid #333":"none"}}>
+              <div className="canvas-scale" style={{transform:`scale(${scale})`,transformOrigin:"top center",boxShadow:"0 16px 64px rgba(0,0,0,0.2)",borderRadius:dj.type==="phone-frame"?40:8,overflow:"hidden",border:dj.type==="phone-frame"?"8px solid #333":"none"}}>
                 <RN node={dj} onSel={setSelN} selId={selN?.id}/>
               </div>
             </div>
@@ -1514,7 +1558,7 @@ PDF 문서에서 강사 배정 정보를 분석하여, 특정 강사 한 명에�
               • 컴포넌트 클릭 → 추가<br/>
               • 컨테이너 선택 후 클릭 → 안에 추가<br/>
               • 프리뷰에서 클릭 → 선택<br/>
-              • <strong style={{color:"#E8573A"}}>더블클릭 → 설정 팝업</strong><br/>
+              • <strong style={{color:"#C4452C"}}>더블클릭 → 설정 팝업</strong><br/>
               &nbsp;&nbsp;텍스트: 직접 수정<br/>
               &nbsp;&nbsp;미디어: URL/파일 선택<br/>
               &nbsp;&nbsp;링크/버튼: URL 설정<br/>
@@ -1548,7 +1592,7 @@ PDF 문서에서 강사 배정 정보를 분석하여, 특정 강사 한 명에�
               </div>
             </div>
             <div style={{flex:1,overflow:"auto",padding:20,display:"flex",justifyContent:"center",alignItems:"flex-start",background:dark?"#1A1D23":"#E8E6E1"}}>
-              <div style={{transform:`scale(${scale})`,transformOrigin:"top center",boxShadow:"0 16px 64px rgba(0,0,0,0.2)",borderRadius:dj.type==="phone-frame"?40:8,overflow:"hidden",border:dj.type==="phone-frame"?"8px solid #333":"none",minWidth:dj.type==="phone-frame"?undefined:"800px"}}>
+              <div className="canvas-scale" style={{transform:`scale(${scale})`,transformOrigin:"top center",boxShadow:"0 16px 64px rgba(0,0,0,0.2)",borderRadius:dj.type==="phone-frame"?40:8,overflow:"hidden",border:dj.type==="phone-frame"?"8px solid #333":"none",minWidth:dj.type==="phone-frame"?undefined:"800px"}}>
                 <RN node={dj} onSel={setSelN} selId={selN?.id} isVisual={true} onEdit={(id,txt)=>{
                   const u=updNode(dj,id,n=>({...n,content:txt}));
                   setDj(u);setJt(JSON.stringify(u,null,2));push(u);
@@ -1699,7 +1743,7 @@ PDF 문서에서 강사 배정 정보를 분석하여, 특정 강사 한 명에�
                     {l:"그림자",s:{boxShadow:"0 4px 12px rgba(0,0,0,0.08)"}},
                     {l:"흰 배경",s:{background:"#fff"}},
                     {l:"Primary 배경",s:{background:"#1B3A5C",color:"#fff"}},
-                    {l:"Accent 색",s:{color:"#E8573A"}},
+                    {l:"Accent 색",s:{color:"#C4452C"}},
                     {l:"Bold",s:{fontWeight:"700"}},
                   ].map((q,qi)=><button key={qi} onClick={()=>{
                     const ns={...(selN.style||{}),...q.s};
@@ -1813,7 +1857,7 @@ PDF 문서에서 강사 배정 정보를 분석하여, 특정 강사 한 명에�
               {instrResults[instrIdx]&&<button onClick={()=>dl(toHTML(instrResults[instrIdx].design),`출강안내_${instrResults[instrIdx].name}.html`,"text/html")} style={{marginLeft:"auto",padding:"3px 8px",background:"transparent",color:T.mt,border:`1px solid ${T.bd}`,borderRadius:4,fontSize:10,fontWeight:600,cursor:"pointer"}}>🌐 이 강사 HTML</button>}
             </div>}
             <div style={{flex:1,overflow:"auto",padding:20,display:"flex",justifyContent:"center",alignItems:"flex-start",background:dark?"#1A1D23":"#E8E6E1"}}>
-              <div style={{transform:`scale(${scale})`,transformOrigin:"top center",boxShadow:"0 16px 64px rgba(0,0,0,0.2)",borderRadius:dj.type==="phone-frame"?40:8,overflow:"hidden",border:dj.type==="phone-frame"?"8px solid #333":"none"}}>
+              <div className="canvas-scale" style={{transform:`scale(${scale})`,transformOrigin:"top center",boxShadow:"0 16px 64px rgba(0,0,0,0.2)",borderRadius:dj.type==="phone-frame"?40:8,overflow:"hidden",border:dj.type==="phone-frame"?"8px solid #333":"none"}}>
                 <RN node={dj}/>
               </div>
             </div>
@@ -1842,7 +1886,7 @@ PDF 문서에서 강사 배정 정보를 분석하여, 특정 강사 한 명에�
             <div style={{display:"flex",gap:5}}>{[0.5,0.75,1].map(s=><button key={s} onClick={()=>setScale(s)} style={{padding:"3px 8px",borderRadius:4,background:scale===s?T.ac:"transparent",color:scale===s?"#fff":T.mt,border:`1px solid ${scale===s?T.ac:T.bd}`,cursor:"pointer",fontSize:10,fontWeight:600}}>{Math.round(s*100)}%</button>)}</div>
           </div>
           <div style={{flex:1,overflow:"auto",padding:28,display:"flex",justifyContent:"center",alignItems:"flex-start",background:dark?"#0D1117":"#D8D5D0"}}>
-            <div style={{transform:`scale(${scale})`,transformOrigin:"top center",boxShadow:"0 24px 80px rgba(0,0,0,0.25)",borderRadius:dj.type==="phone-frame"?40:10,overflow:"hidden",border:dj.type==="phone-frame"?"10px solid #222":"none",background:"#fff"}}>
+            <div className="canvas-scale" style={{transform:`scale(${scale})`,transformOrigin:"top center",boxShadow:"0 24px 80px rgba(0,0,0,0.25)",borderRadius:dj.type==="phone-frame"?40:10,overflow:"hidden",border:dj.type==="phone-frame"?"10px solid #222":"none",background:"#fff"}}>
               <RN node={dj}/>
             </div>
           </div>
@@ -1855,7 +1899,7 @@ PDF 문서에서 강사 배정 정보를 분석하여, 특정 강사 한 명에�
           <span>📐{dj.type}</span><span>📦{dj.children?.length||0}</span>{selN&&<span>🎯{selN.type}</span>}
         </div>
         <div style={{display:"flex",gap:14}}>
-          <span>🔄{hIdx+1}/{hist.length}</span><span>NAK Design Studio v2.0</span>
+          <span>🔄{hIdx+1}/{hist.length}</span><span>NAK Design Studio v2.1.0</span>
         </div>
       </div>
 
