@@ -44,6 +44,8 @@ React 18 + Babel(CDN)만 쓰고 빌드 도구가 필요 없습니다.
 
 - `design_17_audit.py` — 1920×1080·390×844 **100.0/100 A+** (넘침 0px·오류 0·터치 44px 31/31·대비 134/134·모션 15/15, 애니메이션 53 → 0).
 - 390px에서 슬라이더·칩·버튼 전부 44px 이상, 코드 블록은 내부 스크롤로 페이지 가로 넘침 0.
+- `ui-craft-harness` v1.2.1 (2026-12-07 재확인) — 라이브 루트 strict **core 6/6 · extended 9/9 · 100.0 A+**,
+  실브라우저 1920×1080·390×844 콘솔 오류 0, 가로 넘침 0px (`scrollWidth = clientWidth = 390`).
 
 
 ## 구성
@@ -51,7 +53,10 @@ React 18 + Babel(CDN)만 쓰고 빌드 도구가 필요 없습니다.
 ```
 .
 ├── design-studio-v2.html   # 실행본 — 브라우저에서 바로 열면 됩니다
-└── design-studio-v2.jsx    # 동일 앱의 JSX 단일 파일 (Artifacts/번들러용)
+├── design-studio-v2.jsx    # 동일 앱의 JSX 단일 파일 (Artifacts/번들러용)
+└── docs/                   # GitHub Pages 공개 루트 (CNAME: design-studio.archives.ai.kr)
+    ├── index.html          # 쇼케이스(라이브 https://design-studio.archives.ai.kr/)
+    └── studio.html         # 스튜디오 실행본 복사
 ```
 
 ## 실행
