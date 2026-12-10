@@ -344,6 +344,111 @@ html::after{content:"";position:fixed;inset:0;z-index:-4;pointer-events:none;
 :where(.card, .panel, .preset, .tile){box-shadow:0 1px 0 rgba(255,255,255,.045) inset, 0 1px 2px rgba(0,0,0,.32), 0 18px 40px -30px rgba(0,0,0,.85)}
 </style>
 <script src="i18n.js"  defer></script>
+<style id="editorial-tone">
+/* ══════════════════════════════════════════════════════════════
+   2026-12-11 — 편집 톤 정리
+   유리(blur)·글로우·방사형 그라데이션·알약형 배지·이모지를 걷어내고
+   헤어라인 + 활자 위계 + 단일 액센트로 다시 앉혔다.
+   구조·스크립트(조명 캔버스·모션 프리셋·복사 버튼)는 그대로 둔다.
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#0b0b0c; --bg2:#0f0f11;
+  --fg:#f3f2ee; --fg2:#e2e0da; --muted:#a3a19b; --muted2:#908e88;
+  --line:rgba(255,255,255,.13); --line2:rgba(255,255,255,.22);
+  --card:transparent; --card2:rgba(255,255,255,.045);
+  --accent:#e7b25f; --accent2:#a9bfb6;
+  --r:2px; --r-sm:2px; --shadow:none;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+}
+
+/* 배경: 그라데이션 워시·노이즈 레이어 제거 → 단색 */
+body{background:var(--bg);background-image:none}
+body::before,body::after{content:none;display:none}
+html::after{content:none}
+
+/* 상단 바: 블러 유리 → 헤어라인 */
+.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(11,11,12,.96)}
+.top::after{content:none}
+.brand .mk,.fb .mk{background:transparent;color:var(--fg);border:1px solid var(--line2);border-radius:2px;box-shadow:none}
+.nav a:hover{background:transparent;color:var(--fg)}
+.nav a.gh{background:transparent;border-color:var(--line2)}
+
+/* 히어로: 알약 아이브로우·글로우 점·그라데이션 글자 제거 */
+.eyebrow{border:0;background:none;border-radius:0;padding:0;color:var(--muted);letter-spacing:.2em;font-size:11px}
+.eyebrow i{display:none}
+h1 .grad{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--accent);
+  font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.02em}
+h1 em{color:var(--muted)}
+
+/* 버튼: 그라데이션·그림자·들뜸 제거 */
+.btn{border-radius:2px;background:transparent}
+.btn:hover{transform:none;background:rgba(255,255,255,.05);border-color:var(--line2);box-shadow:none}
+.btn.primary{background:var(--fg);color:#0b0b0c;border:1px solid var(--fg);box-shadow:none}
+.btn.primary:hover{background:#fff;color:#0b0b0c;box-shadow:none}
+.btn.sm,.miniBtn{border-radius:2px;background:transparent}
+.btn.sm[aria-pressed="true"]{background:rgba(255,255,255,.06);border-color:var(--fg)}
+.btn.sm.is-done,.miniBtn.is-done{background:transparent;border-color:var(--accent);color:var(--accent)}
+.miniBtn:hover{transform:none;border-color:var(--line2);background:rgba(255,255,255,.05)}
+
+/* 지표표 */
+.stats{border-radius:2px;box-shadow:none;background:var(--line)}
+.stat{background:var(--bg)}
+.stat b{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--fg)}
+.stat span{color:var(--muted)}
+
+/* 섹션 번호: 알약 → 모노 라벨 */
+.snum{border:0;background:none;border-radius:0;padding:0;color:var(--accent);opacity:.9}
+
+/* 카드: 유리 표면·라디얼 글로우·hover 부양 제거 */
+.card{background:transparent;border-color:var(--line);border-radius:2px;box-shadow:none}
+.card::after{content:none}
+.card:hover{transform:none;border-color:var(--line2);box-shadow:none}
+.card .ic{width:auto;height:auto;border:0;background:none;border-radius:0;margin-bottom:14px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--muted)}
+.card h3{color:var(--fg)}
+.card p{color:#b6b4ae}
+.card .tag{border:0;background:none;border-radius:0;padding:0;min-height:auto;justify-content:flex-start;
+  color:var(--muted);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
+.card .tag::before{content:none}
+
+/* 패널·코드·표면 */
+.panel,.codepanel{background:transparent;border-radius:2px;box-shadow:none}
+.panel .ph,pre{border-color:var(--line)}
+pre{background:transparent}
+.dots{display:none}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+td:first-child{color:var(--fg2)}
+
+/* 갤러리 */
+.gal a{border-radius:2px;background:var(--bg2)}
+.gal a:hover{transform:none;box-shadow:none;border-color:var(--line2)}
+
+/* 보안 노트 */
+.note{background:none;border-radius:2px;grid-template-columns:minmax(0,1fr);gap:0;padding:26px 26px 28px}
+.note .shield{display:none}
+.note p{color:#b6b4ae}
+
+/* 푸터 */
+footer{background:none}
+.fdesc,.fsmall,.fmeta{color:var(--muted)}
+
+/* 조명 스테이지: 그림자·알약 라벨 제거 (캔버스 위 가독용 반투명은 유지) */
+.stage{box-shadow:none;border-radius:2px}
+.stage-tag,.stage-meta{border-radius:2px}
+.pchip{border-radius:2px;background:transparent}
+.pchip:hover{transform:none;border-color:var(--line2)}
+.pchip[aria-pressed="true"]{background:rgba(255,255,255,.07);border-color:var(--fg)}
+.sw>div{border-radius:2px;background:transparent}
+
+/* 모션 데모 */
+.moStage{background:#101012;border-radius:2px}
+.moBox{background:var(--fg);color:#0b0b0c;border-radius:2px}
+.moBar{background:var(--fg);border-radius:0}
+.moBadge{background:none;color:var(--accent);border:1px solid var(--accent);border-radius:2px;padding:0 10px}
+
+/* 카드 표면 그림자(카탈로그 공통 마감) 무효화 */
+:where(.card,.panel,.preset,.tile){box-shadow:none}
+</style>
 </head>
 
 <body>
@@ -352,6 +457,7 @@ html::after{content:"";position:fixed;inset:0;z-index:-4;pointer-events:none;
   <a class="brand" href="https://changgi.archives.ai.kr"><span class="mk">D</span><span>송창기<small>Archive</small></span></a>
   <nav class="nav" aria-label="주요 섹션">
     <a href="#features">기능</a><a href="#stack">구조</a><a href="#light">조명</a><a href="#motion">모션</a><a href="#start">실행</a>
+    <a href="https://changgi.archives.ai.kr/architecture.html">아키텍처</a>
     <a class="gh" href="https://github.com/changgi/design-studio">GitHub ↗</a>
   </nav>
 </div></header>
@@ -366,12 +472,12 @@ html::after{content:"";position:fixed;inset:0;z-index:-4;pointer-events:none;
 
   <section id="features">
     <div class="shead"><span class="snum">01 / FEATURES</span><h2>생성·편집·내보내기</h2><p>한 파일 안에서 끝나는 디자인 파이프라인</p></div>
-    <div class="grid">      <article class="card"><div class="ic">📄</div><h3>PDF → 디자인</h3><p>PDF를 document 블록으로 그대로 전달 — 별도 텍스트 추출 없이 구조를 읽습니다.</p><span class="tag">base64</span></article>
-      <article class="card"><div class="ic">🧩</div><h3>강사별 안내 생성</h3><p>강사 배정표를 읽어 강사마다 개별 출강 안내 페이지를 생성.</p><span class="tag">실무 시나리오</span></article>
-      <article class="card"><div class="ic">✏️</div><h3>편집기</h3><p>요소 복제·순서 이동, 텍스트·미디어 교체, 이미지·영상·오디오 업로드, JSON 직접 수정.</p><span class="tag">편집 탭</span></article>
-      <article class="card"><div class="ic">📤</div><h3>코드 내보내기</h3><p>HTML 또는 React 컴포넌트로 다운로드(Blob).</p><span class="tag">Blob</span></article>
-      <article class="card"><div class="ic">🚦</div><h3>오류 설계</h3><p>401/429/5xx 상태별 안내, 20MB 제한, 잘못된 JSON 복구 안내.</p><span class="tag">상태 코드별</span></article>
-      <article class="card"><div class="ic">🔑</div><h3>브라우저 직접 호출</h3><p>x-api-key + anthropic-version + dangerous-direct-browser-access 3헤더.</p><span class="tag">CORS 3종</span></article></div>
+    <div class="grid">      <article class="card"><div class="ic">01</div><h3>PDF → 디자인</h3><p>PDF를 document 블록으로 그대로 전달 — 별도 텍스트 추출 없이 구조를 읽습니다.</p><span class="tag">base64</span></article>
+      <article class="card"><div class="ic">02</div><h3>강사별 안내 생성</h3><p>강사 배정표를 읽어 강사마다 개별 출강 안내 페이지를 생성.</p><span class="tag">실무 시나리오</span></article>
+      <article class="card"><div class="ic">03</div><h3>편집기</h3><p>요소 복제·순서 이동, 텍스트·미디어 교체, 이미지·영상·오디오 업로드, JSON 직접 수정.</p><span class="tag">편집 탭</span></article>
+      <article class="card"><div class="ic">04</div><h3>코드 내보내기</h3><p>HTML 또는 React 컴포넌트로 다운로드(Blob).</p><span class="tag">Blob</span></article>
+      <article class="card"><div class="ic">05</div><h3>오류 설계</h3><p>401/429/5xx 상태별 안내, 20MB 제한, 잘못된 JSON 복구 안내.</p><span class="tag">상태 코드별</span></article>
+      <article class="card"><div class="ic">06</div><h3>브라우저 직접 호출</h3><p>x-api-key + anthropic-version + dangerous-direct-browser-access 3헤더.</p><span class="tag">CORS 3종</span></article></div>
   </section>
 
   <section id="stack">
@@ -477,7 +583,6 @@ html::after{content:"";position:fixed;inset:0;z-index:-4;pointer-events:none;
   </section>
 
   <div class="note">
-    <div class="shield">🔒</div>
     <div>
       <h3>공개 전 점검</h3>
       <p>파일 안에 실제 API 키는 없습니다. 입력한 키는 브라우저 <code>localStorage</code>에만 저장되고 다른 곳으로 전송되지 않습니다. 공용 PC나 공개 호스팅에 올려 쓰지 마세요 — 외부 공개 시에는 서버 프록시로 키를 옮겨야 합니다. <b>public</b> 저장소입니다.</p>
@@ -490,7 +595,7 @@ html::after{content:"";position:fixed;inset:0;z-index:-4;pointer-events:none;
     <div class="fcol">
       <a class="fb" href="https://changgi.archives.ai.kr"><span class="mk">D</span><span>NAK Design Studio v2.0<small>송창기 · Archive</small></span></a>
       <p class="fdesc">PDF를 올리면 디자인이 나오는 단일 HTML 스튜디오</p>
-      <div class="fmeta">© 2026 송창기 · 공개 아카이브 저장소<br>버전 v1.1.0 · 최종 갱신 2026-12-06</div>
+      <div class="fmeta">© 2026 송창기 · 공개 아카이브 저장소<br>버전 v1.2.0 · 최종 갱신 2026-12-11</div>
     </div>
     <div class="fcol">
       <h4>저장소 · 문서</h4>
@@ -498,7 +603,8 @@ html::after{content:"";position:fixed;inset:0;z-index:-4;pointer-events:none;
         <li><a href="https://github.com/changgi/design-studio">GitHub 저장소</a></li>
         <li><a href="https://github.com/changgi/design-studio/blob/main/README.md">README 전문</a></li>
         <li><a href="https://github.com/changgi/design-studio/commits/main">변경 이력</a></li>
-        <li><a href="https://changgi.archives.ai.kr">포트폴리오</a></li>
+        <li><a href="https://changgi.archives.ai.kr/hub/">포트폴리오 허브</a></li>
+        <li><a href="https://changgi.archives.ai.kr/architecture.html">아키텍처 문서</a></li>
       </ul>
     </div>
     <div class="fcol">
