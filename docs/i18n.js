@@ -87,7 +87,7 @@
 "본문으로 건너뛰기": "Skip to content",
 "브라우저 직접 호출": "Direct browser calls",
 "브라우저로 design-studio-v2.html 열기": "Open design-studio-v2.html in a browser",
-"브라우저에서 PDF를 올리면 문서 제목·본문·표·목록을 반영한 페이지/슬라이드 디자인(JSON 트리)을 만들어 줍니다. 요소를 옮기고 문구를 고친 뒤 HTML 또는 React 코드로 내려받습니다. 빌드 도구 없이 React 18 + Babel(CDN)만 씁니다.": "Upload a PDF in the browser and it builds a page and slide design (a JSON tree) that carries the document's title, body, tables and lists. Move elements, edit the copy, then download it as HTML or React code. No build tools — just React 18 + Babel from a CDN.",
+"브라우저에서 PDF를 올리면 문서 제목·본문·표·목록을 반영한 페이지/슬라이드 디자인(JSON 트리)을 만들어 줍니다. 요소를 옮기고 문구를 고친 뒤 HTML 또는 React 코드로 내려받습니다. 빌드 도구 없이 React 18과 Babel을 저장소에서 그대로 불러 씁니다.": "Upload a PDF in the browser and it builds a page and slide design (a JSON tree) that carries the document's title, body, tables and lists. Move elements, edit the copy, then download it as HTML or React code. No build tools — React 18 and Babel load from the repository itself.",
 "블루 아워": "Blue hour",
 "사용자 키": "your key",
 "상태 코드별": "Per status code",

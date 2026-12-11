@@ -465,7 +465,7 @@ footer{background:none}
   <section class="hero">
     <span class="eyebrow reveal"><i></i>Claude 웹세션 아카이브 · 디자인 도구 · 2026-12-06</span>
     <h1 class="reveal d1">PDF 한 장이,<br><span class="grad">편집 가능한 디자인</span>이 된다.</h1>
-    <p class="lede reveal d2">브라우저에서 PDF를 올리면 문서 제목·본문·표·목록을 반영한 페이지/슬라이드 디자인(JSON 트리)을 만들어 줍니다. 요소를 옮기고 문구를 고친 뒤 HTML 또는 React 코드로 내려받습니다. 빌드 도구 없이 React 18 + Babel(CDN)만 씁니다.</p>
+    <p class="lede reveal d2">브라우저에서 PDF를 올리면 문서 제목·본문·표·목록을 반영한 페이지/슬라이드 디자인(JSON 트리)을 만들어 줍니다. 요소를 옮기고 문구를 고친 뒤 HTML 또는 React 코드로 내려받습니다. 빌드 도구 없이 React 18과 Babel을 저장소에서 그대로 불러 씁니다.</p>
     <div class="actions reveal d3"><a class="btn primary" href="./studio.html">스튜디오 열기<span class="ar">↗</span></a><a class="btn " href="https://github.com/changgi/design-studio">GitHub 저장소<span class="ar">↗</span></a></div>
     <div class="stats reveal d4"><div class="stat"><b>1,871</b><span>줄 HTML</span></div><div class="stat"><b>29/29</b><span>검증 통과</span></div><div class="stat"><b>3</b><span>CORS 헤더</span></div><div class="stat"><b>20MB</b><span>PDF 제한</span></div><div class="stat"><b>100.0</b><span>디자인 17선 A+</span></div></div>
   </section>
@@ -497,7 +497,7 @@ footer{background:none}
       </div>
       <div class="panel">
         <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>특징</b></div>
-        <table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody><tr><td>형태</td><td>단일 HTML (빌드 없음)</td></tr><tr><td>의존성</td><td>React 18 + Babel (CDN)</td></tr><tr><td>입력</td><td>PDF 20MB 이하 / 요구사항 문장</td></tr><tr><td>출력</td><td>디자인 JSON · HTML · React</td></tr><tr><td>키 저장</td><td>localStorage(nak_api_key)만</td></tr><tr><td>검증</td><td>원본 세션 29/29 통과</td></tr></tbody></table>
+        <table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody><tr><td>형태</td><td>단일 HTML (빌드 없음)</td></tr><tr><td>의존성</td><td>React 18 + Babel (vendored)</td></tr><tr><td>입력</td><td>PDF 20MB 이하 / 요구사항 문장</td></tr><tr><td>출력</td><td>디자인 JSON · HTML · React</td></tr><tr><td>키 저장</td><td>localStorage(nak_api_key)만</td></tr><tr><td>검증</td><td>원본 세션 29/29 통과</td></tr></tbody></table>
       </div>
     </div>
   </section>
