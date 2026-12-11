@@ -82,6 +82,7 @@
 "디자인 JSON · HTML · React": "Design JSON · HTML · React",
 "모션": "Motion",
 "버전 v1.1.0 · 최종 갱신 2026-12-06": "Version v1.1.0 · last updated 2026-12-06",
+"버전 v1.2.0 · 최종 갱신 2026-12-11": "Version v1.2.0 · last updated 2026-12-11",
 "변경 이력": "Changelog",
 "본문으로 건너뛰기": "Skip to content",
 "브라우저 직접 호출": "Direct browser calls",
