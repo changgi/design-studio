@@ -56,7 +56,7 @@
 "→ 우측 AI 탭에 API 키 입력 (localStorage)": "→ enter the API key in the AI tab on the right (localStorage)",
 "⏸ 자동 재생": "⏸ Autoplay",
 "└── README.md # CORS 3종 헤더 · 주의사항": "└── README.md               # the three CORS headers · caveats",
-"├── design-studio-v2.html # 실행본 (1,871줄)": "├── design-studio-v2.html   # the running app (1,871 lines)",
+"├── design-studio-v2.html # 실행본 (1,933줄)": "├── design-studio-v2.html   # the running app (1,933 lines)",
 "├── design-studio-v2.jsx # Artifacts/번들러용 동기화본": "├── design-studio-v2.jsx    # kept in sync for Artifacts/bundlers",
 "▶ 재생": "▶ Play",
 "값": "Value",
