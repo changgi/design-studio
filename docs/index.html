@@ -388,6 +388,93 @@ h1 em{color:var(--muted)}
 .btn.sm,.miniBtn{border-radius:2px;background:transparent}
 .btn.sm[aria-pressed="true"]{background:rgba(255,255,255,.06);border-color:var(--fg)}
 .btn.sm.is-done,.miniBtn.is-done{background:transparent;border-color:var(--accent);color:var(--accent)}
+
+/* ══════════════════════════════════════════════════════════════
+   2026-12-15 — 첫 화면(무엇을·누구를·얼마나) · 실측 · 처리 위치 · 밝은 종이
+   숫자는 모두 2026-12-15 같은 조건에서 잰 값이고, 못 잰 것은 「가정」으로 적는다.
+   ══════════════════════════════════════════════════════════════ */
+.ba{list-style:none;margin:30px 0 0;padding:0;border-top:1px solid var(--line);max-width:78ch}
+.ba li{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;padding:13px 0;
+  border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.6}
+.ba .bt{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);border:1px solid var(--line);padding:2px 7px;border-radius:2px;white-space:nowrap}
+.ba .bx{color:var(--muted)}
+.ba .ba-arrow{color:var(--accent);font-family:var(--mono)}
+.ba .bh{color:var(--fg)}
+.ba .bgrp{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.banote{margin:14px 0 0;font-size:13.5px;color:var(--muted);line-height:1.7;max-width:78ch}
+.banote b{color:var(--fg2);font-weight:600}
+
+.bhead,.bench li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.62fr) minmax(0,1.05fr);gap:8px 24px}
+.bhead{margin:0;padding:0 0 10px;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.bench{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
+.bench li{padding:18px 0;border-bottom:1px solid var(--line);align-items:start}
+.bench li:last-child{border-bottom:none}
+.bt2{font-size:16px;color:var(--fg);font-weight:650;letter-spacing:-.01em;line-height:1.45}
+.bs{display:block;margin-top:5px;font-size:13px;color:var(--muted);line-height:1.6}
+.bv{font-family:var(--mono);font-size:19px;color:var(--accent);letter-spacing:-.02em;line-height:1.4}
+.bl{font-size:13px;color:var(--muted);line-height:1.65}
+.bl b{color:var(--fg2);font-weight:600}
+.bfoot{margin:18px 0 0;font-size:13.5px;color:var(--muted);line-height:1.75;max-width:82ch}
+.bfoot b{color:var(--fg2);font-weight:600}
+.bfoot code{font-family:var(--mono);font-size:.92em;color:var(--fg2)}
+@media(max-width:780px){
+  .bhead{display:none}
+  .bench li{grid-template-columns:1fr;gap:6px}
+  .bv{font-size:18px}
+}
+.locTable th{text-align:left;font-weight:600;color:var(--fg);padding:12px 18px}
+.locTable td code{font-family:var(--mono);font-size:.92em;color:var(--fg2)}
+@media(max-width:560px){
+  .locTable tbody tr{display:grid;grid-template-columns:1fr}
+  .locTable th{padding:12px 18px 0;word-break:keep-all}
+  .locTable td{padding:2px 18px 13px}
+}
+
+/* 밝은 종이 — 기본은 어두운 화면, 오른쪽 위 단추로 종이 톤 */
+.themeToggle{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;
+  padding:0 12px;margin-left:8px;border:1px solid var(--line2);background:transparent;color:var(--fg2);
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;border-radius:2px;cursor:pointer;
+  touch-action:manipulation;transition:color .18s ease,border-color .18s ease}
+.themeToggle:hover{border-color:var(--accent);color:var(--fg)}
+.themeToggle:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
+@media(max-width:560px){.themeToggle{padding:0 10px;font-size:10px;margin-left:4px}}
+html[data-theme="paper"]{
+  --bg:#f7f5ef; --bg2:#efece3; --fg:#171512; --fg2:#2b2822; --muted:#57534a; --muted2:#66625a;
+  --line:rgba(23,21,18,.17); --line2:rgba(23,21,18,.30); --card:transparent; --card2:rgba(23,21,18,.055);
+  --accent:#7d4f0c; --accent2:#245c52; color-scheme:light;
+}
+html[data-theme="paper"] .top{background:rgba(247,245,239,.97)}
+html[data-theme="paper"] .lede,html[data-theme="paper"] h1 em{color:var(--fg2)}
+html[data-theme="paper"] .card p,html[data-theme="paper"] .note p,html[data-theme="paper"] .fdesc,
+html[data-theme="paper"] .fsmall,html[data-theme="paper"] .fmeta{color:var(--muted)}
+html[data-theme="paper"] .btn:hover{background:rgba(23,21,18,.05)}
+html[data-theme="paper"] .btn.primary{background:var(--fg);color:#fff;border-color:var(--fg)}
+html[data-theme="paper"] .btn.primary:hover{background:#000;color:#fff}
+html[data-theme="paper"] tbody tr:hover,html[data-theme="paper"] .stat:hover{background:rgba(23,21,18,.035)}
+html[data-theme="paper"] .btn.sm[aria-pressed="true"],
+html[data-theme="paper"] .pchip[aria-pressed="true"]{background:rgba(23,21,18,.07);border-color:var(--fg)}
+html[data-theme="paper"] .moStage{background:#e8e4d9}
+html[data-theme="paper"] .skip{color:#fff}
+html[data-theme="paper"] .brand .mk,html[data-theme="paper"] .fb .mk{color:var(--fg)}
+html[data-theme="paper"] .stage-meta,html[data-theme="paper"] .stage-tag{color:#f7f5ef}
+/* 종이 톤에서 어두운 섬(하늘 스테이지)은 그대로 두고, 종이 위 글자만 다시 앉힌다 */
+html[data-theme="paper"] .stage{background:#0e1116}
+html[data-theme="paper"] .lcLead,html[data-theme="paper"] .lcNote,html[data-theme="paper"] .codenote p,
+html[data-theme="paper"] .codefoot span,html[data-theme="paper"] .rangeFoot span,html[data-theme="paper"] .now,
+html[data-theme="paper"] .rangeLabel{color:var(--muted)}
+html[data-theme="paper"] .pchip{color:var(--fg2)}
+html[data-theme="paper"] .pchip span{color:var(--muted2)}
+html[data-theme="paper"] code{color:var(--fg2);background:rgba(23,21,18,.06)}
+html[data-theme="paper"] .c,html[data-theme="paper"] pre .c{color:var(--muted)}
+html[data-theme="paper"] .miniBtn{color:var(--fg2)}
+html[data-theme="paper"] .moBox{color:var(--bg)}
+html[data-theme="paper"] .lcbody b,html[data-theme="paper"] .codenote b{color:var(--fg)}
+html[data-theme="paper"] .flinks a{color:var(--fg2)}
+html[data-theme="paper"] .fbot-links a{color:var(--muted)}
+html[data-theme="paper"] .sw span{color:var(--fg2)}
+.fbot-links{flex-wrap:wrap;row-gap:2px}
 .miniBtn:hover{transform:none;border-color:var(--line2);background:rgba(255,255,255,.05)}
 
 /* 지표표 */
@@ -456,22 +543,69 @@ footer{background:none}
 <header class="top"><div class="wrap in">
   <a class="brand" href="https://changgi.archives.ai.kr"><span class="mk">D</span><span>송창기<small>Archive</small></span></a>
   <nav class="nav" aria-label="주요 섹션">
-    <a href="#features">기능</a><a href="#stack">구조</a><a href="#light">조명</a><a href="#motion">모션</a><a href="#start">실행</a>
+    <a href="#measured">실측</a><a href="#features">기능</a><a href="#stack">구조</a><a href="#light">조명</a><a href="#motion">모션</a><a href="#start">실행</a>
     <a href="https://changgi.archives.ai.kr/architecture.html">아키텍처</a>
     <a class="gh" href="https://github.com/changgi/design-studio">GitHub ↗</a>
   </nav>
+  <button type="button" class="themeToggle" id="themeToggle" aria-pressed="false">밝은 종이</button>
 </div></header>
 <main id="main" class="wrap">
   <section class="hero">
-    <span class="eyebrow reveal"><i></i>Claude 웹세션 아카이브 · 디자인 도구 · 2026-12-06</span>
-    <h1 class="reveal d1">PDF 한 장이,<br><span class="grad">편집 가능한 디자인</span>이 된다.</h1>
-    <p class="lede reveal d2">브라우저에서 PDF를 올리면 문서 제목·본문·표·목록을 반영한 페이지/슬라이드 디자인(JSON 트리)을 만들어 줍니다. 요소를 옮기고 문구를 고친 뒤 HTML 또는 React 코드로 내려받습니다. 빌드 도구 없이 React 18과 Babel을 저장소에서 그대로 불러 씁니다.</p>
+    <span class="eyebrow reveal">교육·보고 자료를 만드는 담당자 · 디자인 도구 · 2026-12</span>
+    <h1 class="reveal d1">빈 슬라이드에서 시작하지 않습니다.<br><span class="grad">PDF 한 장</span>이면 초안이 섭니다.</h1>
+    <p class="lede reveal d2">강사 배정표·교재·공고 PDF를 올리면 제목·본문·표·목록을 읽어 페이지·슬라이드 초안(JSON)을 만듭니다. 문구와 순서는 화면에서 고치고 HTML 또는 React 코드로 내려받습니다. 설치·빌드·서버 없이 파일 하나로 돕니다.</p>
     <div class="actions reveal d3"><a class="btn primary" href="./studio.html">스튜디오 열기<span class="ar">↗</span></a><a class="btn " href="https://github.com/changgi/design-studio">GitHub 저장소<span class="ar">↗</span></a></div>
-    <div class="stats reveal d4"><div class="stat"><b>1,871</b><span>줄 HTML</span></div><div class="stat"><b>29/29</b><span>검증 통과</span></div><div class="stat"><b>3</b><span>CORS 헤더</span></div><div class="stat"><b>20MB</b><span>PDF 제한</span></div><div class="stat"><b>100.0</b><span>디자인 17선 A+</span></div></div>
+    <ul class="ba reveal d3" aria-label="지금 하는 방식과 이 도구를 쓴 뒤의 방식">
+      <li><span class="bt">지금</span><span class="bx">빈 슬라이드에 제목과 표를 처음부터 얹는다</span><span class="ba-arrow" aria-hidden="true">→</span><span class="bgrp"><span class="bt">여기서는</span><span class="bh">PDF를 올리면 구조를 읽어 초안이 선다</span></span></li>
+      <li><span class="bt">지금</span><span class="bx">고칠 때마다 파일을 다시 만들어 내려받는다</span><span class="ba-arrow" aria-hidden="true">→</span><span class="bgrp"><span class="bt">여기서는</span><span class="bh">화면에서 문구와 순서를 바로 고친다</span></span></li>
+      <li><span class="bt">지금</span><span class="bx">결과가 문서 파일 하나로만 남는다</span><span class="ba-arrow" aria-hidden="true">→</span><span class="bgrp"><span class="bt">여기서는</span><span class="bh">HTML·React 코드로 내려받는다</span></span></li>
+    </ul>
+    <p class="banote reveal d4">수작업 소요 시간은 재지 않았습니다 — 위 비교는 과정 비교이고, 잰 숫자는 <a href="#measured">01 / 실측</a>에만 적었습니다.</p>
+    <div class="stats reveal d4"><div class="stat"><b>1,871</b><span>줄 · 단일 HTML 파일</span></div><div class="stat"><b>20MB</b><span>PDF 상한</span></div><div class="stat"><b>1</b><span>교차 출처 요청</span></div><div class="stat"><b>29/29</b><span>원본 점검 항목</span></div><div class="stat"><b>100.0</b><span>디자인 17선 A+</span></div></div>
+  </section>
+
+  <section id="measured">
+    <div class="shead"><span class="snum">01 / 실측</span><h2>잰 것만 숫자로</h2><p>표본과 조건, 한계를 같이 적습니다</p></div>
+    <p class="bhead"><span>항목 · 표본/조건</span><span>측정값</span><span>한계 · 가정</span></p>
+    <ol class="bench">
+      <li><div><p class="bt2">원본 세션 점검</p><span class="bs">표본 · 2026-12-06 원본 대화에서 세운 점검 항목 29개</span></div><div class="bv">29/29</div><div class="bl"><b>한계</b> · 작성자 본인이 점검한 항목이고 외부 감사가 아닙니다</div></li>
+      <li><div><p class="bt2">내보내기 정확도</p><span class="bs">표본 · 3단 중첩에 문구 12개를 가진 합성 디자인 트리 / 조건 · 실행본 toHTML 1회</span></div><div class="bv">12/12 · 0.3ms</div><div class="bl"><b>한계</b> · 문구가 남는지만 셈습니다. 모델이 만든 실제 디자인으로는 재지 않았습니다</div></li>
+      <li><div><p class="bt2">첫 화면 전송량</p><span class="bs">조건 · 1920×1080, 캐시 없음, 2026-12-15 서울 1회</span></div><div class="bv">28.9KB · 요청 3건</div><div class="bl"><b>한계</b> · 회선과 지역에 따라 달라지고, 여러 번 재지 않았습니다</div></li>
+      <li><div><p class="bt2">교차 출처 요청</p><span class="bs">같은 조건 · 문서에 걸린 모든 요청을 셈</span></div><div class="bv">1건 · hub-nav.js</div><div class="bl"><b>가정</b> · 광고·추적·폰트 CDN은 0건이고, 하나 남은 요청은 포트폴리오 허브 내비게이션입니다</div></li>
+      <li><div><p class="bt2">좁은 화면 가로 넘침</p><span class="bs">조건 · 390×844 한 기기</span></div><div class="bv">0px</div><div class="bl"><b>한계</b> · 여러 단말의 글꼴 크기·확대 설정은 재지 않았습니다</div></li>
+      <li><div><p class="bt2">PDF 상한</p><span class="bs">표본 · 실행본 코드의 상한 상수</span></div><div class="bv">20MB</div><div class="bl"><b>한계</b> · 스캔 이미지 PDF의 구조 인식 품질은 재지 않았습니다</div></li>
+      <li><div><p class="bt2">키 저장 위치</p><span class="bs">표본 · 실행본 코드의 저장 경로</span></div><div class="bv">localStorage 1곳</div><div class="bl"><b>한계</b> · 공용 PC에서는 쓴 뒤 직접 지워야 합니다</div></li>
+    </ol>
+    <p class="bfoot">측정일 2026-12-15 · Chromium 헤드리스 · 서울 · 캐시 없음. 위 표에 <b>모델이 만든 결과의 품질은 없습니다</b> — 모델 호출은 키를 넣은 사람의 계정에서 일어나고, 여기서 잰 것은 화면과 파일의 값입니다.</p>
+  </section>
+
+  <section id="local">
+    <div class="shead"><span class="snum">02 / 처리 위치</span><h2>무엇이 PC 안에서 끝나고, 무엇이 밖으로 나가는가</h2><p>0바이트와 외부 1건을 나눠 적습니다</p></div>
+    <div class="split">
+      <div class="panel">
+        <div class="ph"><b>PC 안에서 끝남 · 전송 0바이트</b></div>
+        <table class="locTable"><tbody>
+          <tr><th scope="row">PDF 읽기</th><td>파일을 문서 블록으로 바꾸는 일은 브라우저 안에서만</td></tr>
+          <tr><th scope="row">편집</th><td>요소 이동·문구 교체·미디어 업로드</td></tr>
+          <tr><th scope="row">내보내기</th><td>HTML·React 파일을 Blob으로 내려받기</td></tr>
+          <tr><th scope="row">내보낸 파일</th><td>바깥 자원 참조 0건 — 서체도 시스템 서체로 떨어집니다</td></tr>
+          <tr><th scope="row">키 보관</th><td>브라우저 저장소 한 곳, 서버 저장 없음</td></tr>
+        </tbody></table>
+      </div>
+      <div class="panel">
+        <div class="ph"><b>밖으로 나가는 것</b></div>
+        <table class="locTable"><tbody>
+          <tr><th scope="row">모델 호출</th><td>디자인을 만드는 1건이 api.anthropic.com 으로 나갑니다</td></tr>
+          <tr><th scope="row">키</th><td>사용자가 넣은 키가 그 요청 헤더에 붙습니다</td></tr>
+          <tr><th scope="row">중계 서버</th><td>없음 — 개발자 서버를 거치지 않습니다</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <p class="bfoot"><b>망분리·인터넷 없는 PC에서는 생성 단계가 동작하지 않습니다.</b> 읽기·편집·내보내기만으로는 이 도구의 목적을 이루지 못해, 이 페이지를 「망분리 대응」이라고 적지 않습니다. 로컬 모델(Ollama·vLLM 같은 OpenAI 호환 엔드포인트)로 돌리려면 실행본의 callAPI 주소를 그곳으로 바꿔야 하고, 그 교체는 아직 하지 않았습니다.</p>
   </section>
 
   <section id="features">
-    <div class="shead"><span class="snum">01 / FEATURES</span><h2>생성·편집·내보내기</h2><p>한 파일 안에서 끝나는 디자인 파이프라인</p></div>
+    <div class="shead"><span class="snum">03 / FEATURES</span><h2>생성·편집·내보내기</h2><p>한 파일 안에서 끝나는 디자인 파이프라인</p></div>
     <div class="grid">      <article class="card"><div class="ic">01</div><h3>PDF → 디자인</h3><p>PDF를 document 블록으로 그대로 전달 — 별도 텍스트 추출 없이 구조를 읽습니다.</p><span class="tag">base64</span></article>
       <article class="card"><div class="ic">02</div><h3>강사별 안내 생성</h3><p>강사 배정표를 읽어 강사마다 개별 출강 안내 페이지를 생성.</p><span class="tag">실무 시나리오</span></article>
       <article class="card"><div class="ic">03</div><h3>편집기</h3><p>요소 복제·순서 이동, 텍스트·미디어 교체, 이미지·영상·오디오 업로드, JSON 직접 수정.</p><span class="tag">편집 탭</span></article>
@@ -481,7 +615,7 @@ footer{background:none}
   </section>
 
   <section id="stack">
-    <div class="shead"><span class="snum">02 / STRUCTURE</span><h2>구조와 규모</h2></div>
+    <div class="shead"><span class="snum">04 / STRUCTURE</span><h2>구조와 규모</h2></div>
     <div class="split">
       <div class="panel">
         <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>design-studio/</b></div>
@@ -503,7 +637,7 @@ footer{background:none}
   </section>
 
   <section id="start">
-    <div class="shead"><span class="snum">03 / GET STARTED</span><h2>열고, 키 넣고, 생성</h2><p>개인 PC에서만 사용</p></div>
+    <div class="shead"><span class="snum">05 / GET STARTED</span><h2>열고, 키 넣고, 생성</h2><p>개인 PC에서만 사용</p></div>
     <div class="split">
       <div class="panel">
         <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>terminal</b></div>
@@ -524,7 +658,7 @@ footer{background:none}
 
 
   <section id="light">
-    <div class="shead"><span class="snum">04 / LIGHTING</span><h2>골든 아워에서 황혼까지, 절차적 하늘</h2><p>Three.js 조명 레퍼런스 golden-line을 캔버스·CSS 프리셋으로</p></div>
+    <div class="shead"><span class="snum">06 / LIGHTING</span><h2>골든 아워에서 황혼까지, 절차적 하늘</h2><p>Three.js 조명 레퍼런스 golden-line을 캔버스·CSS 프리셋으로</p></div>
     <div class="light-grid">
       <div class="stagecol">
         <div class="stage" id="skyStage">
@@ -573,7 +707,7 @@ footer{background:none}
   </section>
 
   <section id="motion">
-    <div class="shead"><span class="snum">05 / MOTION 60FPS</span><h2>60fps 모션 프리셋</h2><p>transform·opacity만 · prefers-reduced-motion 준수</p></div>
+    <div class="shead"><span class="snum">07 / MOTION 60FPS</span><h2>60fps 모션 프리셋</h2><p>transform·opacity만 · prefers-reduced-motion 준수</p></div>
     <div class="moGrid">
       <article class="card"><div class="moStage"><span class="moBox" data-demo="rise">Aa</span></div><h3>Rise — 등장</h3><p>14px 아래에서 페이드 인. 카드·문단이 화면에 처음 들어올 때 한 번만 재생합니다.</p><div class="moActs"><button type="button" class="miniBtn" data-replay="rise">▶ 재생</button><button type="button" class="miniBtn" data-copykey="rise" data-label="CSS 복사">CSS 복사</button></div></article>
       <article class="card"><div class="moStage"><span class="moBadge" data-demo="pop">NEW</span></div><h3>Pop — 배지·칩</h3><p>0.8배에서 살짝 넘겼다가(1.07) 제자리로. 작은 상태 변화에만 씁니다.</p><div class="moActs"><button type="button" class="miniBtn" data-replay="pop">▶ 재생</button><button type="button" class="miniBtn" data-copykey="pop" data-label="CSS 복사">CSS 복사</button></div></article>
@@ -609,14 +743,14 @@ footer{background:none}
     </div>
     <div class="fcol">
       <h4>실행 안내</h4>
-      <p class="fsmall">이 페이지는 <code>docs/</code>의 정적 쇼케이스입니다. 저장소를 클론한 뒤 위 <b>03 / GET STARTED</b>의 명령과 <code>README.md</code> 절차를 그대로 따르면 됩니다.</p>
+      <p class="fsmall">이 페이지는 docs 폴더의 정적 쇼케이스입니다. 저장소를 클론한 뒤 위 05 / GET STARTED 명령과 README.md 절차를 그대로 따르면 됩니다.</p>
       <h4>출처 · 고지</h4>
       <p class="fsmall">Claude 웹세션 산출물을 정리한 공개 아카이브 · 원본 저장소 <code>changgi/design-studio</code> · 조명 레퍼런스 <code>StarKnightt/golden-line</code> · GitHub Pages(<code>docs/</code>)로 게시</p>
     </div>
   </div>
   <div class="fbot">
     <span>CLAUDE WEB SESSION ARCHIVE · TOP 10</span>
-    <span class="fbot-links"><a href="#features">기능</a><a href="#stack">구조</a><a href="#light">조명</a><a href="#motion">모션</a><a href="#start">실행</a><a href="https://github.com/changgi">GitHub</a></span>
+    <span class="fbot-links"><a href="#measured">실측</a><a href="#local">처리 위치</a><a href="#features">기능</a><a href="#stack">구조</a><a href="#light">조명</a><a href="#motion">모션</a><a href="#start">실행</a><a href="https://github.com/changgi">GitHub</a></span>
   </div>
 </div>
 </footer>
@@ -931,6 +1065,47 @@ footer{background:none}
       if (SNIP[key]) copyText(SNIP[key], this);
     });
   }
+})();
+</script>
+<script>
+/* ── 밝은 종이 / 어두운 화면 ─────────────────────────────────────────────
+   기본은 디자인한 그대로(어두운 화면). 단추를 누르면 종이 톤으로 바뀌고,
+   고른 값은 이 브라우저(localStorage)에만 남는다. 전환은 색만 바꿔 리플로가 없다. */
+(function () {
+  var KEY = 'ds-theme';
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggle');
+  if (!btn) return;
+  function isEN() { return (root.getAttribute('lang') || 'ko').indexOf('en') === 0; }
+  function label(kind) {
+    var en = isEN();
+    if (kind === 'toPaper') return en ? 'Light paper' : '밝은 종이';
+    if (kind === 'toDark') return en ? 'Dark screen' : '어두운 화면';
+    return en ? 'Switch to the dark screen' : '어두운 화면으로 보기';
+  }
+  function paint() {
+    var paper = root.getAttribute('data-theme') === 'paper';
+    btn.textContent = paper ? label('toDark') : label('toPaper');
+    btn.setAttribute('aria-pressed', paper ? 'true' : 'false');
+    btn.setAttribute('aria-label', paper ? label('a11yDark') : (isEN() ? 'Switch to light paper' : '밝은 종이로 보기'));
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', paper ? '#f7f5ef' : '#0b0b0c');
+  }
+  var saved = '';
+  try { saved = localStorage.getItem(KEY) || ''; } catch (e) { saved = ''; }
+  if (saved === 'paper' || saved === 'dark') root.setAttribute('data-theme', saved);
+  paint();
+  btn.addEventListener('click', function () {
+    var paper = root.getAttribute('data-theme') === 'paper';
+    var next = paper ? 'dark' : 'paper';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem(KEY, next); } catch (e) { /* noop */ }
+    paint();
+  });
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('.ls a[lang],#lang-switch a[lang]') : null;
+    if (a) setTimeout(paint, 80);
+  }, true);
 })();
 </script>
   <script src="https://changgi.archives.ai.kr/hub/hub-nav.js" data-group="g3" defer></script>
